@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Vol de Nadal — Decoding Games</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a1329;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f4f7ff;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD SUPERIOR ESQUERRA (Estil pòster) */
+    .hud-top-left {
+      position: absolute;
+      top: 22px;
+      left: 26px;
+      pointer-events: none;
+      z-index: 10;
+      text-shadow: 0 2px 12px rgba(7, 14, 32, 0.65);
+    }
+
+    .distance-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      line-height: 1;
+    }
+
+    #hud-distance {
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .distance-unit {
+      font-size: clamp(15px, 1.8vw, 22px);
+      font-weight: 400;
+      color: rgba(235, 242, 255, 0.85);
+    }
+
+    .gift-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 500;
+      color: rgba(220, 231, 250, 0.9);
+    }
+
+    .gift-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.88;
+    }
+
+    .meta-line {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(185, 208, 245, 0.8);
+      font-weight: 600;
+    }
+
+    /* HUD CENTRE SUPERIOR: NOSE BOOST + RUDOLF */
+    .hud-top-center {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .rudolph-hud-svg {
+      width: 36px;
+      height: 30px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(255, 65, 65, 0.7));
+    }
+
+    .nose-capsule {
+      position: relative;
+      width: clamp(180px, 26vw, 310px);
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(28, 16, 30, 0.46);
+      border: 1.5px solid rgba(255, 92, 92, 0.65);
+      box-shadow: 0 0 20px rgba(255, 60, 60, 0.28), inset 0 0 8px rgba(255, 90, 90, 0.22);
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+
+    #nose-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(165, 24, 38, 0.85) 0%, rgba(235, 58, 68, 0.95) 75%, #ff9b9b 100%);
+      box-shadow: 0 0 14px rgba(255, 95, 95, 0.85);
+      transition: width 0.08s linear;
+    }
+
+    .nose-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: rgba(255, 248, 248, 0.95);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    /* HUD SUPERIOR DRETA: CONTROLS */
+    .hud-top-right {
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      display: flex;
+      gap: 10px;
+      z-index: 15;
+    }
+
+    .hud-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(14, 24, 48, 0.46);
+      color: #eef4ff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(28, 45, 84, 0.72);
+      transform: translateY(-1px);
+    }
+
+    /* ARC INFERIOR ESQUERRA + CONTROLS TÀCTILS */
+    .hud-bottom-left {
+      position: absolute;
+      left: 22px;
+      bottom: 20px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 15;
+    }
+
+    .corner-arc-left {
+      width: 46px;
+      height: 46px;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .ctrl-pill {
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(12, 22, 44, 0.46);
+      color: rgba(240, 246, 255, 0.92);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .ctrl-pill.active, .ctrl-pill:active {
+      background: rgba(224, 42, 60, 0.68);
+      border-color: rgba(255, 145, 145, 0.75);
+    }
+
+    /* MULTIPLICADOR x3 INFERIOR DRETA (Estil pòster) */
+    .hud-bottom-right {
+      position: absolute;
+      right: 26px;
+      bottom: 22px;
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-bottom-right svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-75deg);
+    }
+
+    .mult-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 2.6;
+    }
+
+    .mult-arc {
+      fill: none;
+      stroke: rgba(232, 240, 255, 0.72);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 163.36;
+      stroke-dashoffset: 110;
+      transition: stroke-dashoffset 0.14s linear;
+    }
+
+    #hud-mult {
+      font-size: 20px;
+      font-weight: 500;
+      color: rgba(235, 242, 255, 0.88);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* OVERLAYS */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 15, 32, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 25;
+      padding: 20px;
+    }
+
+    .overlay.visible {
+      display: flex;
+    }
+
+    .card {
+      width: min(460px, 100%);
+      border-radius: 22px;
+      background: rgba(12, 22, 44, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .card h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: rgba(222, 233, 252, 0.84);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #d92638, #ff5c5c);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(217, 38, 56, 0.4);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-tile {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+
+    .stat-tile span {
+      display: block;
+      font-size: 11px;
+      color: rgba(210, 224, 250, 0.72);
+      margin-bottom: 4px;
+    }
+
+    .stat-tile strong {
+      font-size: 18px;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+
+    <div class="hud-top-left">
+      <div class="distance-line">
+        <span id="hud-distance">0</span>
+        <span class="distance-unit">m</span>
+      </div>
+      <div class="gift-line">
+        <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="8" width="18" height="13" rx="1.5" />
+          <path d="M2 8h20v3H2zM12 8v13M12 8c-1.5-3-5-3.5-5-1s3.5 1 5 1zm0 0c1.5-3 5-3.5 5-1s-3.5 1-5 1z" />
+        </svg>
+        <span id="hud-gifts">0</span>
+      </div>
+      <div class="meta-line" id="hud-meta">NIVELL 1 · 60S · 0 KM/H</div>
+    </div>
+
+    <div class="hud-top-center">
+      <svg class="rudolph-hud-svg" viewBox="0 0 42 34" aria-hidden="true">
+        <path d="M10 27 L14 18 L24 15 L30 10 L35 12 L32 16 L27 18 L25 27 L22 27 L21 20 L16 20 L14 27 L11 27 Z" fill="#e64545"/>
+        <path d="M26 11 L24 4 M24 7 L21 6 M28 10 L31 4 M30 7 L33 6" stroke="#ff6b6b" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="35.5" cy="12.2" r="2.6" fill="#ff9e9e"/>
+      </svg>
+      <div class="nose-capsule">
+        <div id="nose-fill"></div>
+        <div class="nose-text">NOSE BOOST</div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <button class="hud-btn" id="btn-pause" title="Pausa (P)">P</button>
+      <button class="hud-btn" id="btn-sound" title="So">🔊</button>
+    </div>
+
+    <div class="hud-bottom-left">
+      <svg class="corner-arc-left" viewBox="0 0 46 46" aria-hidden="true">
+        <path d="M 8 18 A 22 22 0 0 0 28 38" fill="none" stroke="rgba(230,238,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <button class="ctrl-pill" id="btn-brake">FRENAR (←)</button>
+      <button class="ctrl-pill" id="btn-boost">IMPULS (→)</button>
+    </div>
+
+    <div class="hud-bottom-right">
+      <svg viewBox="0 0 62 62">
+        <circle class="mult-track" cx="31" cy="31" r="26" />
+        <circle class="mult-arc" id="mult-arc" cx="31" cy="31" r="26" />
+      </svg>
+      <span id="hud-mult">x1</span>
+    </div>
+
+    <div class="overlay visible" id="start-overlay">
+      <div class="card">
+        <h1>EL VOL DE NADAL</h1>
+        <p>
+          Mantén premut (<b>Espai / Clic / Toc</b>) perquè en Rudolf encengui el nas vermell i elevi el trineu.
+          Agafa estrelles de 5 puntes per recarregar màgia, salta les rampes de fusta, evita les roques i entrega regals a les cases nevades.
+        </p>
+        <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="pause-overlay">
+      <div class="card">
+        <h1>PAUSA</h1>
+        <p>El trineu planeja en silenci sota la lluna plena.</p>
+        <button class="btn-main" id="btn-resume">CONTINUAR</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameover-overlay">
+      <div class="card">
+        <h1>FI DEL RECORREGUT</h1>
+        <p>Els rens descansen a la neu després del repartiment nocturn.</p>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span>DISTÀNCIA</span>
+            <strong id="end-distance">0 m</strong>
+          </div>
+          <div class="stat-tile">
+            <span>REGALS</span>
+            <strong id="end-gifts">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span>RÈCORD</span>
+            <strong id="end-best">0 m</strong>
+          </div>
+        </div>
+        <button class="btn-main" id="btn-restart">TORNAR A JUGAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const hudDistance = document.getElementById("hud-distance");
+    const hudGifts = document.getElementById("hud-gifts");
+    const hudMeta = document.getElementById("hud-meta");
+    const noseFill = document.getElementById("nose-fill");
+    const hudMult = document.getElementById("hud-mult");
+    const multArc = document.getElementById("mult-arc");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const gameoverOverlay = document.getElementById("gameover-overlay");
+
+    const btnStart = document.getElementById("btn-start");
+    const btnResume = document.getElementById("btn-resume");
+    const btnRestart = document.getElementById("btn-restart");
+    const btnPause = document.getElementById("btn-pause");
+    const btnSound = document.getElementById("btn-sound");
+    const btnBrake = document.getElementById("btn-brake");
+    const btnBoost = document.getElementById("btn-boost");
+
+    const endDistance = document.getElementById("end-distance");
+    const endGifts = document.getElementById("end-gifts");
+    const endBest = document.getElementById("end-best");
+
+    const BIOMES = [
+      { name: "VALL NEVADA", skyTop: "#132247", skyMid: "#293e70", skyBot: "#686c99", ridge1: "#455a8a", ridge2: "#2e416e", snowFront: "#425885", snowTop: "#9fb5db" },
+      { name: "BOSC D'AVETS", skyTop: "#0e1c3b", skyMid: "#1e3763", skyBot: "#4e638f", ridge1: "#344e7a", ridge2: "#223659", snowFront: "#354b75", snowTop: "#93abd4" },
+      { name: "AURORES BOREALS", skyTop: "#0c1b36", skyMid: "#1c3c63", skyBot: "#446b8c", ridge1: "#2f5378", ridge2: "#1f3a59", snowFront: "#324d73", snowTop: "#a4c2e3" },
+      { name: "POL NORD", skyTop: "#112142", skyMid: "#274373", skyBot: "#63729e", ridge1: "#425b8a", ridge2: "#2b3f69", snowFront: "#3f5785", snowTop: "#aec4e8" }
+    ];
+
+    // Motor d'àudio sintetitzat suau (Web Audio API)
+    const AudioEngine = (() => {
+      let ac = null;
+      let muted = false;
+      let windGain = null;
+      let melodyTimer = null;
+      let step = 0;
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63];
+
+      function init() {
+        if (ac) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ac = new AudioCtx();
+
+        const len = ac.sampleRate * 2;
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 320;
+        filter.Q.value = 0.75;
+
+        windGain = ac.createGain();
+        windGain.gain.value = 0.012;
+
+        src.connect(filter);
+        filter.connect(windGain);
+        windGain.connect(ac.destination);
+        src.start();
+
+        melodyTimer = setInterval(() => {
+          if (!ac || muted || state.mode !== "playing") return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(scale[step % scale.length], now);
+          step++;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.012, now + 0.2);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 1.45);
+        }, 1300);
+      }
+
+      function toggleMute() {
+        init();
+        muted = !muted;
+        btnSound.textContent = muted ? "🔇" : "🔊";
+        if (windGain && ac) windGain.gain.setTargetAtTime(muted ? 0 : 0.015, ac.currentTime, 0.08);
+      }
+
+      function star(turbo = false) {
+        if (!ac || muted) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(turbo ? 780 : 620, now);
+        osc.frequency.exponentialRampToValueAtTime(turbo ? 1320 : 980, now + 0.2);
+        g.gain.setValueAtTime(0.04, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+
+      function gift() {
+        if (!ac || muted) return;
+        const now = ac.currentTime;
+        [587.33, 880].forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.07);
+          g.gain.setValueAtTime(0.042, now + idx * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 0.28);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.3);
+        });
+      }
+
+      function bump(heavy = false) {
+        if (!ac || muted) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(heavy ? 120 : 165, now);
+        osc.frequency.exponentialRampToValueAtTime(heavy ? 46 : 82, now + (heavy ? 0.36 : 0.16));
+        g.gain.setValueAtTime(heavy ? 0.075 : 0.04, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + (heavy ? 0.38 : 0.18));
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + (heavy ? 0.4 : 0.19));
+      }
+
+      function wind(ratio, air) {
+        if (!ac || !windGain || muted) return;
+        const val = 0.01 + ratio * (air ? 0.028 : 0.015);
+        windGain.gain.setTargetAtTime(val, ac.currentTime, 0.1);
+      }
+
+      return { init, toggleMute, star, gift, bump, wind };
+    })();
+
+    const state = {
+      mode: "menu",
+      w: 1280,
+      h: 720,
+      dpr: 1,
+      worldX: 0,
+      distance: 0,
+      gifts: 0,
+      timeLeft: 65,
+      level: 1,
+      best: Number(localStorage.getItem("vol_nadal_poster_best") || 0),
+      magic: 100,
+      maxMagic: 100,
+      turboTimer: 0,
+      multiplier: 1,
+      comboFill: 0,
+      holdingFly: false,
+      holdingBrake: false,
+      holdingBoost: false,
+      sleigh: {
+        x: 280,
+        y: 250,
+        vx: 360,
+        vy: 0,
+        angle: -0.15,
+        grounded: false,
+        phase: 0
+      },
+      stars: [],
+      rocks: [],
+      ramps: [],
+      houses: [],
+      bridges: [],
+      fences: [],
+      birds: [],
+      trail: [],
+      particles: [],
+      snow: Array.from({ length: 85 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 2.2,
+        s: 24 + Math.random() * 44
+      }))
+    };
+
+    function resize() {
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.w = window.innerWidth;
+      state.h = window.innerHeight;
+      canvas.width = Math.floor(state.w * state.dpr);
+      canvas.height = Math.floor(state.h * state.dpr);
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      state.sleigh.x = Math.min(310, state.w * 0.24);
+    }
+
+    function groundYAt(wx) {
+      const base = state.h * 0.77;
+      const w1 = Math.sin(wx * 0.0021) * 52;
+      const w2 = Math.cos(wx * 0.0046 + 0.8) * 24;
+      return base + w1 + w2;
+    }
+
+    function groundSlopeAt(wx) {
+      const d = 4;
+      return Math.atan2(groundYAt(wx + d) - groundYAt(wx - d), d * 2);
+    }
+
+    function resetWorld() {
+      state.worldX = 0;
+      state.distance = 0;
+      state.gifts = 0;
+      state.timeLeft = 65;
+      state.level = 1;
+      state.magic = 100;
+      state.turboTimer = 0;
+      state.multiplier = 1;
+      state.comboFill = 0;
+      state.sleigh.vx = 365;
+      state.sleigh.vy = 0;
+      state.sleigh.y = groundYAt(state.sleigh.x) - 135;
+      state.sleigh.angle = -0.18;
+      state.sleigh.grounded = false;
+
+      state.stars = [];
+      state.rocks = [];
+      state.ramps = [];
+      state.houses = [];
+      state.bridges = [];
+      state.fences = [];
+      state.birds = [];
+      state.trail = [];
+      state.particles = [];
+
+      for (let x = 620; x < 4200; x += 480) {
+        spawnSection(x);
+      }
+      updateHud();
+    }
+
+    function spawnSection(x) {
+      const roll = Math.random();
+      if (roll < 0.28) {
+        state.houses.push({
+          worldX: x,
+          w: 112,
+          h: 74,
+          delivered: false,
+          smokeSeed: Math.random() * 10
+        });
+      } else if (roll < 0.50) {
+        state.rocks.push({
+          worldX: x,
+          r: 18 + Math.random() * 8
+        });
+      } else if (roll < 0.66) {
+        state.ramps.push({
+          worldX: x,
+          w: 92,
+          h: 26
+        });
+      } else if (roll < 0.82) {
+        state.bridges.push({
+          worldX: x,
+          w: 135
+        });
+      } else {
+        state.fences.push({
+          worldX: x,
+          w: 74
+        });
+      }
+
+      if (Math.random() < 0.65) {
+        const count = 2 + Math.floor(Math.random() * 2);
+        const baseStarY = state.h * (0.28 + Math.random() * 0.24);
+        for (let i = 0; i < count; i++) {
+          const isTurbo = i === count - 1 && Math.random() < 0.22;
+          state.stars.push({
+            worldX: x + 130 + i * 44,
+            y: baseStarY + Math.sin(i * 1.1) * 14,
+            turbo: isTurbo,
+            collected: false,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      if (Math.random() < 0.35) {
+        const flockCount = 4 + Math.floor(Math.random() * 4);
+        const bx = x + 220;
+        const by = state.h * (0.52 + Math.random() * 0.14);
+        for (let b = 0; b < flockCount; b++) {
+          state.birds.push({
+            worldX: bx + b * 24 + Math.random() * 14,
+            y: by + Math.sin(b * 1.3) * 16,
+            wing: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+
+    function addParticles(x, y, color, count, speed = 115) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 20 + Math.random() * speed;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 20,
+          life: 0.45 + Math.random() * 0.45,
+          maxLife: 0.9,
+          r: 1.6 + Math.random() * 2.4,
+          color
+        });
+      }
+    }
+
+    function addCombo(val = 0.34) {
+      state.comboFill += val;
+      while (state.comboFill >= 1) {
+        state.comboFill -= 1;
+        state.multiplier = Math.min(8, state.multiplier + 1);
+      }
+    }
+
+    function update(dt) {
+      const snowFactor = state.mode === "playing" ? 1 : 0.45;
+      for (const s of state.snow) {
+        s.y += (s.s * snowFactor * dt) / state.h;
+        s.x -= (26 * snowFactor * dt) / state.w;
+        if (s.y > 1.02) { s.y = -0.02; s.x = Math.random(); }
+        if (s.x < -0.02) s.x = 1.02;
+      }
+
+      if (state.mode !== "playing") {
+        if (state.mode === "menu") {
+          state.worldX += 245 * dt;
+          const gy = groundYAt(state.worldX + state.sleigh.x);
+          state.sleigh.y = gy - 135 + Math.sin(state.worldX * 0.006) * 22;
+          state.sleigh.angle = -0.16 + Math.cos(state.worldX * 0.006) * 0.08;
+          state.sleigh.phase += dt * 11;
+          pushTrail(dt);
+        }
+        updateParticles(dt);
+        return;
+      }
+
+      state.timeLeft = Math.max(0, state.timeLeft - dt);
+      if (state.timeLeft <= 0) {
+        endGame();
+        return;
+      }
+
+      if (state.turboTimer > 0) {
+        state.turboTimer = Math.max(0, state.turboTimer - dt);
+        state.magic = state.maxMagic;
+      }
+
+      const sl = state.sleigh;
+      const gy = groundYAt(state.worldX + sl.x);
+      const slope = groundSlopeAt(state.worldX + sl.x);
+
+      let targetVx = 365 + (state.level - 1) * 26;
+      if (state.turboTimer > 0) targetVx += 185;
+      if (state.holdingBoost) targetVx += 125;
+      if (state.holdingBrake) targetVx -= 145;
+      targetVx = Math.max(185, Math.min(660, targetVx));
+      sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 4.2);
+
+      state.worldX += sl.vx * dt;
+      state.distance += (sl.vx * dt) / 13;
+
+      const lvl = Math.min(4, Math.floor(state.distance / 500) + 1);
+      if (lvl > state.level) {
+        state.level = lvl;
+        state.timeLeft += 20;
+        AudioEngine.gift();
+      }
+
+      const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
+      if (canFly) {
+        sl.grounded = false;
+        sl.vy -= 900 * dt;
+        if (state.turboTimer <= 0) {
+          state.magic = Math.max(0, state.magic - 22 * dt);
+        }
+      } else {
+        sl.vy += 650 * dt;
+        state.magic = Math.min(state.maxMagic, state.magic + 7.5 * dt);
+      }
+
+      sl.vy = Math.max(-350, Math.min(450, sl.vy));
+      sl.y += sl.vy * dt;
+
+      // Rampes de fusta ben construïdes
+      let onRamp = false;
+      for (const ramp of state.ramps) {
+        const rx = ramp.worldX - state.worldX;
+        if (sl.x > rx && sl.x < rx + ramp.w) {
+          const t = (sl.x - rx) / ramp.w;
+          const rampTop = gy - t * ramp.h;
+          if (sl.y >= rampTop - 8) {
+            sl.y = rampTop;
+            sl.vy = Math.min(sl.vy, -145);
+            sl.angle = -0.32;
+            onRamp = true;
+            state.magic = Math.min(state.maxMagic, state.magic + 20 * dt);
+            if (Math.random() < 0.5) addParticles(sl.x + 14, sl.y + 2, "#ffd97d", 1, 85);
+          }
+        }
+      }
+
+      if (!onRamp) {
+        if (sl.y >= gy - 2) {
+          sl.y = gy - 2;
+          sl.vy = 0;
+          sl.grounded = true;
+          sl.angle += (slope - sl.angle) * Math.min(1, dt * 13);
+          if (state.holdingBrake) {
+            sl.angle -= 0.08;
+            if (Math.random() < 0.65) addParticles(sl.x - 20, sl.y, "#dce9fc", 1, 60);
+          } else if (Math.random() < 0.22) {
+            addParticles(sl.x - 20, sl.y, "#c7daf7", 1, 35);
+          }
+        } else {
+          sl.grounded = false;
+          const desired = canFly ? -0.32 : Math.max(-0.38, Math.min(0.5, sl.vy * 0.0013));
+          sl.angle += (desired - sl.angle) * Math.min(1, dt * 7.5);
+        }
+      }
+
+      sl.phase += dt * (sl.grounded ? 13 : 9);
+      pushTrail(dt);
+
+      // Estrelles de 5 puntes
+      for (const st of state.stars) {
+        if (st.collected) continue;
+        st.rot += dt * 1.8;
+        const sx = st.worldX - state.worldX;
+        const dx = sx - (sl.x + 88);
+        const dy = st.y - (sl.y - 30);
+        if (dx * dx + dy * dy < 42 * 42) {
+          st.collected = true;
+          if (st.turbo) {
+            state.turboTimer = 5.0;
+            state.magic = state.maxMagic;
+            addCombo(0.68);
+            AudioEngine.star(true);
+            addParticles(sx, st.y, "#ff7a7a", 16, 150);
+          } else {
+            state.magic = Math.min(state.maxMagic, state.magic + 20);
+            addCombo(0.34);
+            AudioEngine.star(false);
+            addParticles(sx, st.y, "#ffd875", 9, 115);
+          }
+        }
+      }
+
+      // Cases i entrega de regals
+      for (const h of state.houses) {
+        const hx = h.worldX - state.worldX;
+        const hg = groundYAt(h.worldX + h.w * 0.5);
+        if (!h.delivered && Math.abs(sl.x - (hx + h.w * 0.5)) < 68 && Math.abs(sl.y - hg) < 62) {
+          h.delivered = true;
+          state.gifts += 1 * state.multiplier;
+          state.timeLeft = Math.min(99, state.timeLeft + 4);
+          addCombo(0.5);
+          AudioEngine.gift();
+          addParticles(hx + h.w * 0.5, hg - 28, "#ff6b6b", 12, 130);
+        }
+      }
+
+      // Roques: frenada brusca si no se salten
+      for (const rk of state.rocks) {
+        const rx = rk.worldX - state.worldX;
+        const rg = groundYAt(rk.worldX);
+        const dx = rx - (sl.x + 14);
+        const dy = (rg - rk.r * 0.5) - sl.y;
+        if (Math.abs(dx) < rk.r + 16 && dy > -14 && dy < rk.r + 12) {
+          rk.worldX = -9999;
+          if (state.turboTimer <= 0) {
+            sl.vx *= 0.44;
+            state.multiplier = 1;
+            state.comboFill = 0;
+            AudioEngine.bump(false);
+          }
+          addParticles(rx, rg - rk.r * 0.5, "#d2e2fa", 12, 140);
+        }
+      }
+
+      const maxX = Math.max(
+        state.houses.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.rocks.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.ramps.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.bridges.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.fences.reduce((m, o) => Math.max(m, o.worldX), 0)
+      );
+      if (maxX < state.worldX + state.w + 900) {
+        spawnSection(maxX + 440 + Math.random() * 180);
+      }
+
+      state.stars = state.stars.filter((o) => !o.collected && o.worldX - state.worldX > -140);
+      state.rocks = state.rocks.filter((o) => o.worldX - state.worldX > -140);
+      state.ramps = state.ramps.filter((o) => o.worldX - state.worldX > -180);
+      state.houses = state.houses.filter((o) => o.worldX - state.worldX > -240);
+      state.bridges = state.bridges.filter((o) => o.worldX - state.worldX > -240);
+      state.fences = state.fences.filter((o) => o.worldX - state.worldX > -180);
+      state.birds = state.birds.filter((o) => o.worldX - state.worldX > -160);
+
+      updateParticles(dt);
+      AudioEngine.wind(sl.vx / 600, !sl.grounded);
+      updateHud();
+    }
+
+    function pushTrail(dt) {
+      const sl = state.sleigh;
+      const cos = Math.cos(sl.angle);
+      const sin = Math.sin(sl.angle);
+      // Posició sota els rens i el trineu per imitar l'estela màgica del pòster
+      const tailX = sl.x + 115 * cos - (-32) * sin;
+      const tailY = sl.y + 115 * sin + (-32) * cos;
+      state.trail.push({
+        x: tailX,
+        y: tailY,
+        life: 0.55,
+        maxLife: 0.55,
+        spark: Math.random() < 0.45
+      });
+      if (state.trail.length > 65) state.trail.shift();
+      for (const pt of state.trail) {
+        pt.x -= sl.vx * dt;
+        pt.life -= dt;
+      }
+      state.trail = state.trail.filter((pt) => pt.life > 0);
+    }
+
+    function updateParticles(dt) {
+      for (const p of state.particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 210 * dt;
+        p.life -= dt;
+      }
+      state.particles = state.particles.filter((p) => p.life > 0);
+    }
+
+    function endGame() {
+      state.mode = "gameover";
+      const d = Math.floor(state.distance);
+      if (d > state.best) {
+        state.best = d;
+        localStorage.setItem("vol_nadal_poster_best", String(state.best));
+      }
+      endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
+      endGifts.textContent = String(state.gifts);
+      endBest.textContent = `${state.best.toLocaleString("ca-ES")} m`;
+      gameoverOverlay.classList.add("visible");
+      AudioEngine.bump(true);
+    }
+
+    function updateHud() {
+      hudDistance.textContent = Math.floor(state.distance).toLocaleString("ca-ES");
+      hudGifts.textContent = String(state.gifts);
+      const kmh = Math.round(state.sleigh.vx * 0.22);
+      const biome = BIOMES[(state.level - 1) % BIOMES.length];
+      hudMeta.textContent = `NIVELL ${state.level} · ${biome.name} · ${Math.ceil(state.timeLeft)}S · ${kmh} KM/H`;
+      noseFill.style.width = `${Math.max(0, Math.min(100, (state.magic / state.maxMagic) * 100))}%`;
+      hudMult.textContent = `x${state.multiplier}`;
+      const offset = 163.36 * (1 - Math.min(1, state.comboFill));
+      multArc.style.strokeDashoffset = String(offset);
+    }
+
+    function draw() {
+      const biome = BIOMES[(state.level - 1) % BIOMES.length];
+      const w = state.w;
+      const h = state.h;
+
+      // Cel degradat atmosfèric
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+      sky.addColorStop(0, biome.skyTop);
+      sky.addColorStop(0.55, biome.skyMid);
+      sky.addColorStop(1, biome.skyBot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Estrelles petites del cel
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      for (let i = 0; i < 28; i++) {
+        const sx = ((i * 197) % 1000) / 1000 * w;
+        const sy = ((i * 89) % 450) / 1000 * h;
+        ctx.fillRect(sx, sy, 1.6, 1.6);
+      }
+
+      // Lluna plena amb halo i cràters subtils (com al pòster)
+      const moonX = w * 0.66;
+      const moonY = h * 0.52;
+      const moonR = Math.min(w, h) * 0.115;
+
+      const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.7, moonX, moonY, moonR * 2.3);
+      moonHalo.addColorStop(0, "rgba(225, 238, 255, 0.34)");
+      moonHalo.addColorStop(1, "rgba(225, 238, 255, 0)");
+      ctx.fillStyle = moonHalo;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR * 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#dbe7fa";
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(155, 178, 214, 0.32)";
+      ctx.beginPath();
+      ctx.arc(moonX - moonR * 0.28, moonY - moonR * 0.18, moonR * 0.24, 0, Math.PI * 2);
+      ctx.arc(moonX + moonR * 0.22, moonY + moonR * 0.25, moonR * 0.18, 0, Math.PI * 2);
+      ctx.arc(moonX + moonR * 0.12, moonY - moonR * 0.32, moonR * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Capes de serralades amb avets i boira suau
+      drawRidgeWithTrees(state.worldX * 0.14, h * 0.56, 56, biome.ridge1, 14);
+      drawRidgeWithTrees(state.worldX * 0.28, h * 0.65, 44, biome.ridge2, 18);
+
+      // Boira atmosfèrica entre plans
+      const mist = ctx.createLinearGradient(0, h * 0.54, 0, h * 0.75);
+      mist.addColorStop(0, "rgba(175, 196, 230, 0)");
+      mist.addColorStop(0.5, "rgba(175, 196, 230, 0.22)");
+      mist.addColorStop(1, "rgba(175, 196, 230, 0)");
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, h * 0.54, w, h * 0.22);
+
+      // Estols d'aus nocturnes
+      for (const b of state.birds) {
+        const bx = b.worldX - state.worldX;
+        if (bx < -60 || bx > w + 60) continue;
+        const flap = Math.sin(performance.now() * 0.009 + b.wing) * 4;
+        ctx.strokeStyle = "#162442";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bx - 7, b.y + flap);
+        ctx.quadraticCurveTo(bx - 3, b.y - 4, bx, b.y);
+        ctx.quadraticCurveTo(bx + 3, b.y - 4, bx + 7, b.y + flap);
+        ctx.stroke();
+      }
+
+      // Cases estil pòster (teulada gruixuda nevada, xemeneia fumejant i finestra càlida)
+      for (const house of state.houses) {
+        const hx = house.worldX - state.worldX;
+        if (hx < -160 || hx > w + 160) continue;
+        const hy = groundYAt(house.worldX + house.w * 0.5);
+        drawPosterHouse(hx, hy, house.w, house.h, house.delivered, house.smokeSeed);
+      }
+
+      // Ponts de fusta decoratius
+      for (const br of state.bridges) {
+        const bx = br.worldX - state.worldX;
+        if (bx < -180 || bx > w + 180) continue;
+        const by = groundYAt(br.worldX + br.w * 0.5);
+        drawWoodenBridge(bx, by, br.w);
+      }
+
+      // Pista de neu principal amb degradat de profunditat
+      const snowGrad = ctx.createLinearGradient(0, h * 0.68, 0, h);
+      snowGrad.addColorStop(0, biome.snowTop);
+      snowGrad.addColorStop(1, biome.snowFront);
+      ctx.fillStyle = snowGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 24; x += 24) {
+        ctx.lineTo(x, groundYAt(state.worldX + x));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tanques rústiques de fusta
+      for (const fn of state.fences) {
+        const fx = fn.worldX - state.worldX;
+        if (fx < -120 || fx > w + 120) continue;
+        const fy = groundYAt(fn.worldX + fn.w * 0.5);
+        drawFence(fx, fy, fn.w);
+      }
+
+      // Rampes de fusta ben dissenyades (amb bigues i neu a sobre)
+      for (const ramp of state.ramps) {
+        const rx = ramp.worldX - state.worldX;
+        if (rx < -140 || rx > w + 140) continue;
+        const ry = groundYAt(ramp.worldX);
+        drawWoodenRamp(rx, ry, ramp.w, ramp.h);
+      }
+
+      // Roques nevades a saltar
+      for (const rk of state.rocks) {
+        const rx = rk.worldX - state.worldX;
+        if (rx < -90 || rx > w + 90) continue;
+        const ry = groundYAt(rk.worldX);
+        drawSnowRock(rx, ry, rk.r);
+      }
+
+      // Estrelles de 5 puntes (normals i Turbo)
+      for (const st of state.stars) {
+        if (st.collected) continue;
+        const sx = st.worldX - state.worldX;
+        if (sx < -50 || sx > w + 50) continue;
+        drawFivePointStar(sx, st.y, st.turbo ? 12 : 8, st.rot, st.turbo);
+      }
+
+      // Estela vermella i daurada del nas de Rudolf (com al pòster)
+      for (let i = 0; i < state.trail.length; i++) {
+        const pt = state.trail[i];
+        const ratio = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.spark
+          ? `rgba(255, 224, 150, ${ratio * 0.85})`
+          : `rgba(255, 82, 92, ${ratio * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.spark ? 2.2 : 3.5 + ratio * 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Pare Noel, trineu i 5 rens detallats
+      drawDetailedSantaSleigh(state.sleigh);
+
+      // Partícules i neu
+      for (const p of state.particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "rgba(240, 247, 255, 0.72)";
+      for (const s of state.snow) {
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawRidgeWithTrees(offset, baseY, amp, color, treeSize) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, state.h);
+      for (let x = 0; x <= state.w + 32; x += 32) {
+        const y = baseY - Math.abs(Math.sin((offset + x) * 0.0026)) * amp;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(state.w, state.h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Avets en silueta sobre la carena
+      const step = treeSize * 2.1;
+      const start = Math.floor(offset / step) * step;
+      for (let wx = start; wx < offset + state.w + step; wx += step) {
+        const sx = wx - offset;
+        const sy = baseY - Math.abs(Math.sin(wx * 0.0026)) * amp + 3;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - treeSize * 1.45);
+        ctx.lineTo(sx - treeSize * 0.55, sy);
+        ctx.lineTo(sx + treeSize * 0.55, sy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawPosterHouse(x, groundY, w, h, delivered, seed) {
+      ctx.save();
+      // Cos fosc de la casa
+      ctx.fillStyle = "#19294a";
+      ctx.fillRect(x, groundY - h + 22, w, h - 18);
+
+      // Xemeneia + fum suau
+      const chimX = x + w * 0.72;
+      const chimY = groundY - h - 4;
+      ctx.fillStyle = "#14223d";
+      ctx.fillRect(chimX, chimY, 12, 22);
+
+      const t = performance.now() * 0.001 + seed;
+      ctx.fillStyle = "rgba(215, 229, 252, 0.22)";
+      for (let i = 0; i < 3; i++) {
+        const sy = chimY - 10 - ((t * 18 + i * 14) % 42);
+        const sx = chimX + 6 + Math.sin(t * 2 + i) * 6;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5 + i * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Teulada gruixuda coberta de neu (com al pòster)
+      ctx.fillStyle = "#9bb3db";
+      ctx.beginPath();
+      ctx.moveTo(x - 10, groundY - h + 26);
+      ctx.lineTo(x + w * 0.5, groundY - h - 14);
+      ctx.lineTo(x + w + 10, groundY - h + 26);
+      ctx.lineTo(x + w + 4, groundY - h + 33);
+      ctx.lineTo(x + w * 0.5, groundY - h - 4);
+      ctx.lineTo(x - 4, groundY - h + 33);
+      ctx.closePath();
+      ctx.fill();
+
+      // Finestres càlides
+      ctx.fillStyle = delivered ? "#7ce0a5" : "#ffd27d";
+      ctx.fillRect(x + 18, groundY - h + 34, 15, 15);
+      ctx.fillRect(x + w - 34, groundY - h + 34, 15, 15);
+      ctx.restore();
+    }
+
+    function drawWoodenBridge(x, y, w) {
+      ctx.save();
+      ctx.strokeStyle = "#172542";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 2);
+      ctx.quadraticCurveTo(x + w * 0.5, y - 16, x + w, y + 2);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 10);
+      ctx.quadraticCurveTo(x + w * 0.5, y - 28, x + w, y - 10);
+      ctx.stroke();
+
+      for (let i = 0; i <= 6; i++) {
+        const px = x + (w / 6) * i;
+        const arch = Math.sin((i / 6) * Math.PI) * 14;
+        ctx.beginPath();
+        ctx.moveTo(px, y + 2 - arch * 0.6);
+        ctx.lineTo(px, y - 12 - arch * 0.6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFence(x, y, w) {
+      ctx.save();
+      ctx.strokeStyle = "#182745";
+      ctx.lineWidth = 2.6;
+      for (let i = 0; i < 4; i++) {
+        const px = x + i * (w / 3);
+        ctx.beginPath();
+        ctx.moveTo(px, y + 2);
+        ctx.lineTo(px, y - 18);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y - 13);
+      ctx.lineTo(x + w + 6, y - 13);
+      ctx.moveTo(x - 6, y - 7);
+      ctx.lineTo(x + w + 6, y - 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawWoodenRamp(x, y, w, h) {
+      ctx.save();
+      // Estructura i bigues de fusta
+      ctx.fillStyle = "#2b2024";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y - h);
+      ctx.lineTo(x + w, y + 6);
+      ctx.lineTo(x, y + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#172138";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.65, y - h * 0.65);
+      ctx.lineTo(x + w * 0.65, y + 5);
+      ctx.moveTo(x + w - 4, y - h);
+      ctx.lineTo(x + w - 4, y + 5);
+      ctx.stroke();
+
+      // Capa superior de neu sobre la rampa
+      ctx.strokeStyle = "#d9e8ff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 1);
+      ctx.lineTo(x + w, y - h - 1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSnowRock(x, y, r) {
+      ctx.save();
+      ctx.fillStyle = "#162442";
+      ctx.beginPath();
+      ctx.moveTo(x - r, y + 2);
+      ctx.lineTo(x - r * 0.65, y - r * 0.85);
+      ctx.lineTo(x + r * 0.15, y - r * 1.05);
+      ctx.lineTo(x + r * 0.85, y - r * 0.6);
+      ctx.lineTo(x + r, y + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Reflex de neu al cim de la roca
+      ctx.strokeStyle = "#bfd5f7";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.65, y - r * 0.85);
+      ctx.lineTo(x + r * 0.15, y - r * 1.05);
+      ctx.lineTo(x + r * 0.85, y - r * 0.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFivePointStar(x, y, radius, rot, isTurbo) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      if (isTurbo) {
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 2.2);
+        g.addColorStop(0, "rgba(255, 110, 110, 0.85)");
+        g.addColorStop(1, "rgba(255, 110, 110, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isTurbo ? "#ff8a8a" : "#ffe082";
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? radius : radius * 0.44;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDetailedSantaSleigh(sl) {
+      ctx.save();
+      ctx.translate(sl.x, sl.y);
+      ctx.rotate(sl.angle);
+
+      const rim = "#b9d0f5";
+      const dark = "#0e172e";
+
+      // 1. Trineu clàssic amb volutes i patins corbats (estil pòster)
+      ctx.strokeStyle = rim;
+      ctx.fillStyle = dark;
+      ctx.lineWidth = 1.7;
+
+      // Patí inferior
+      ctx.beginPath();
+      ctx.moveTo(-34, 2);
+      ctx.lineTo(24, 2);
+      ctx.bezierCurveTo(36, 2, 40, -10, 31, -13);
+      ctx.moveTo(-22, 2);
+      ctx.lineTo(-22, -9);
+      ctx.moveTo(14, 2);
+      ctx.lineTo(14, -9);
+      ctx.stroke();
+
+      // Caixa del trineu
+      ctx.beginPath();
+      ctx.moveTo(-32, -9);
+      ctx.lineTo(24, -9);
+      ctx.quadraticCurveTo(30, -24, 18, -26);
+      ctx.lineTo(8, -20);
+      ctx.lineTo(-18, -20);
+      ctx.quadraticCurveTo(-30, -32, -38, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sac de regals al darrere
+      ctx.beginPath();
+      ctx.arc(-20, -24, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pare Noel amb gorra i barba
+      ctx.beginPath();
+      ctx.arc(-2, -26, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-1, -34, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Gorra inclinada
+      ctx.beginPath();
+      ctx.moveTo(-6, -36);
+      ctx.lineTo(-14, -39);
+      ctx.lineTo(-2, -41);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Equip de 5 rens (dues parelles + en Rudolf líder al davant)
+      const deerList = [
+        { x: 46, y: -12, scale: 0.92, phase: 0.0, leader: false },
+        { x: 56, y: -16, scale: 0.90, phase: 0.9, leader: false },
+        { x: 82, y: -18, scale: 0.95, phase: 1.8, leader: false },
+        { x: 92, y: -22, scale: 0.93, phase: 2.7, leader: false },
+        { x: 122, y: -26, scale: 1.02, phase: 3.5, leader: true }
+      ];
+
+      // Regnes des del Pare Noel fins als rens
+      ctx.strokeStyle = "rgba(216, 230, 252, 0.5)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(6, -26);
+      ctx.quadraticCurveTo(45, -18, 82, -22);
+      ctx.lineTo(122, -30);
+      ctx.stroke();
+
+      for (const d of deerList) {
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.scale(d.scale, d.scale);
+        ctx.rotate(-0.14);
+
+        const swing = Math.sin(sl.phase + d.phase) * 7.5;
+        ctx.fillStyle = dark;
+        ctx.strokeStyle = d.leader ? "#f0a8a8" : rim;
+        ctx.lineWidth = 1.5;
+
+        // Cos estilitzat
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Coll i cap
+        ctx.beginPath();
+        ctx.moveTo(8, -2);
+        ctx.lineTo(14, -12);
+        ctx.lineTo(20, -10);
+        ctx.lineTo(19, -6);
+        ctx.lineTo(12, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Banyes ramificades
+        ctx.beginPath();
+        ctx.moveTo(13, -12);
+        ctx.lineTo(11, -21);
+        ctx.moveTo(12, -16);
+        ctx.lineTo(8, -18);
+        ctx.moveTo(15, -12);
+        ctx.lineTo(16, -21);
+        ctx.moveTo(15, -17);
+        ctx.lineTo(19, -19);
+        ctx.stroke();
+
+        // Potes en galop
+        ctx.beginPath();
+        ctx.moveTo(-8, 4);
+        ctx.lineTo(-13 + swing, 14);
+        ctx.moveTo(-5, 4);
+        ctx.lineTo(-8 - swing * 0.7, 14);
+        ctx.moveTo(7, 4);
+        ctx.lineTo(12 - swing, 14);
+        ctx.moveTo(9, 4);
+        ctx.lineTo(14 + swing * 0.7, 13);
+        ctx.stroke();
+
+        // Arnès brillant al pit
+        ctx.strokeStyle = d.leader ? "rgba(255, 135, 135, 0.85)" : "rgba(216, 230, 252, 0.65)";
+        ctx.beginPath();
+        ctx.moveTo(6, -5);
+        ctx.lineTo(4, 5);
+        ctx.stroke();
+
+        // Nas vermell radiant d'en Rudolf
+        if (d.leader) {
+          const glow = ctx.createRadialGradient(21.5, -8.5, 1, 21.5, -8.5, 22);
+          glow.addColorStop(0, "rgba(255, 80, 80, 0.98)");
+          glow.addColorStop(0.4, "rgba(255, 45, 45, 0.45)");
+          glow.addColorStop(1, "rgba(255, 45, 45, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(21.5, -8.5, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ff4242";
+          ctx.beginPath();
+          ctx.arc(21, -8.5, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    function setFly(active) {
+      state.holdingFly = active;
+      if (active) AudioEngine.init();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        setFly(true);
+      } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+        state.holdingBoost = true;
+      } else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowDown" || e.code === "KeyS") {
+        state.holdingBrake = true;
+      } else if (e.code === "KeyP" || e.code === "Escape") {
+        togglePause();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        setFly(false);
+      } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+        state.holdingBoost = false;
+      } else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowDown" || e.code === "KeyS") {
+        state.holdingBrake = false;
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (state.mode === "playing") {
+        e.preventDefault();
+        setFly(true);
+      }
+    });
+    window.addEventListener("pointerup", () => setFly(false));
+
+    function bindHoldButton(el, prop) {
+      const on = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        AudioEngine.init();
+        state[prop] = true;
+        el.classList.add("active");
+      };
+      const off = () => {
+        state[prop] = false;
+        el.classList.remove("active");
+      };
+      el.addEventListener("pointerdown", on);
+      window.addEventListener("pointerup", off);
+      el.addEventListener("pointercancel", off);
+    }
+
+    bindHoldButton(btnBrake, "holdingBrake");
+    bindHoldButton(btnBoost, "holdingBoost");
+
+    function togglePause() {
+      if (state.mode === "playing") {
+        state.mode = "paused";
+        pauseOverlay.classList.add("visible");
+      } else if (state.mode === "paused") {
+        state.mode = "playing";
+        pauseOverlay.classList.remove("visible");
+        lastTime = performance.now();
+      }
+    }
+
+    btnStart.addEventListener("click", () => {
+      AudioEngine.init();
+      resetWorld();
+      startOverlay.classList.remove("visible");
+      gameoverOverlay.classList.remove("visible");
+      pauseOverlay.classList.remove("visible");
+      state.mode = "playing";
+      lastTime = performance.now();
+    });
+
+    btnRestart.addEventListener("click", () => {
+      AudioEngine.init();
+      resetWorld();
+      gameoverOverlay.classList.remove("visible");
+      state.mode = "playing";
+      lastTime = performance.now();
+    });
+
+    btnResume.addEventListener("click", togglePause);
+    btnPause.addEventListener("click", togglePause);
+    btnSound.addEventListener("click", AudioEngine.toggleMute);
+
+    window.addEventListener("resize", resize);
+    resize();
+    resetWorld();
+    state.mode = "menu";
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
