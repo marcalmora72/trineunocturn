@@ -35,7 +35,6 @@
       height: 100%;
     }
 
-    /* HUD SUPERIOR ESQUERRA (Estil pòster) */
     .hud-top-left {
       position: absolute;
       top: 22px;
@@ -86,11 +85,27 @@
       font-size: 11px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: rgba(185, 208, 245, 0.8);
+      color: rgba(185, 208, 245, 0.85);
       font-weight: 600;
     }
 
-    /* HUD CENTRE SUPERIOR: NOSE BOOST + RUDOLF */
+    .lap-bar-wrap {
+      margin-top: 7px;
+      width: 175px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    #lap-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9ec5ff, #ffe082);
+      transition: width 0.08s linear;
+    }
+
     .hud-top-center {
       position: absolute;
       top: 24px;
@@ -144,7 +159,6 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
-    /* HUD SUPERIOR DRETA: CONTROLS */
     .hud-top-right {
       position: absolute;
       top: 22px;
@@ -175,7 +189,6 @@
       transform: translateY(-1px);
     }
 
-    /* ARC INFERIOR ESQUERRA + CONTROLS TÀCTILS */
     .hud-bottom-left {
       position: absolute;
       left: 22px;
@@ -212,7 +225,6 @@
       border-color: rgba(255, 145, 145, 0.75);
     }
 
-    /* MULTIPLICADOR x3 INFERIOR DRETA (Estil pòster) */
     .hud-bottom-right {
       position: absolute;
       right: 26px;
@@ -256,7 +268,6 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
     }
 
-    /* OVERLAYS */
     .overlay {
       position: absolute;
       inset: 0;
@@ -354,7 +365,10 @@
         </svg>
         <span id="hud-gifts">0</span>
       </div>
-      <div class="meta-line" id="hud-meta">NIVELL 1 · 60S · 0 KM/H</div>
+      <div class="meta-line" id="hud-meta">NIVELL 1 · META 800M · 65S</div>
+      <div class="lap-bar-wrap">
+        <div id="lap-bar-fill"></div>
+      </div>
     </div>
 
     <div class="hud-top-center">
@@ -394,8 +408,8 @@
       <div class="card">
         <h1>EL VOL DE NADAL</h1>
         <p>
-          Mantén premut (<b>Espai / Clic / Toc</b>) perquè en Rudolf encengui el nas vermell i elevi el trineu.
-          Agafa estrelles de 5 puntes per recarregar màgia, salta les rampes de fusta, evita les roques i entrega regals a les cases nevades.
+          El trineu i els rens es mouen units com una <b>serp sinoidal</b> sobre la mateixa corba <b>Spline</b>.
+          Mantén premut (<b>Espai / Clic / Toc</b>) per enlairar-te ben alt amb en Rudolf, agafar les estrelles de puntes amb <b>Turbo</b> i creuar la meta de cada nivell.
         </p>
         <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
       </div>
@@ -439,6 +453,7 @@
     const hudDistance = document.getElementById("hud-distance");
     const hudGifts = document.getElementById("hud-gifts");
     const hudMeta = document.getElementById("hud-meta");
+    const lapBarFill = document.getElementById("lap-bar-fill");
     const noseFill = document.getElementById("nose-fill");
     const hudMult = document.getElementById("hud-mult");
     const multArc = document.getElementById("mult-arc");
@@ -459,14 +474,64 @@
     const endGifts = document.getElementById("end-gifts");
     const endBest = document.getElementById("end-best");
 
-    const BIOMES = [
-      { name: "VALL NEVADA", skyTop: "#132247", skyMid: "#293e70", skyBot: "#686c99", ridge1: "#455a8a", ridge2: "#2e416e", snowFront: "#425885", snowTop: "#9fb5db" },
-      { name: "BOSC D'AVETS", skyTop: "#0e1c3b", skyMid: "#1e3763", skyBot: "#4e638f", ridge1: "#344e7a", ridge2: "#223659", snowFront: "#354b75", snowTop: "#93abd4" },
-      { name: "AURORES BOREALS", skyTop: "#0c1b36", skyMid: "#1c3c63", skyBot: "#446b8c", ridge1: "#2f5378", ridge2: "#1f3a59", snowFront: "#324d73", snowTop: "#a4c2e3" },
-      { name: "POL NORD", skyTop: "#112142", skyMid: "#274373", skyBot: "#63729e", ridge1: "#425b8a", ridge2: "#2b3f69", snowFront: "#3f5785", snowTop: "#aec4e8" }
+    const LEVELS = [
+      { name: "VALL NEVADA", targetMeters: 800, skyTop: "#132247", skyMid: "#293e70", skyBot: "#686c99", ridge1: "#455a8a", ridge2: "#2e416e", snowFront: "#425885", snowTop: "#9fb5db" },
+      { name: "BOSC D'AVETS", targetMeters: 1100, skyTop: "#0e1c3b", skyMid: "#1e3763", skyBot: "#4e638f", ridge1: "#344e7a", ridge2: "#223659", snowFront: "#354b75", snowTop: "#93abd4" },
+      { name: "AURORES BOREALS", targetMeters: 1450, skyTop: "#0c1b36", skyMid: "#1c3c63", skyBot: "#446b8c", ridge1: "#2f5378", ridge2: "#1f3a59", snowFront: "#324d73", snowTop: "#a4c2e3" },
+      { name: "POL NORD", targetMeters: 1850, skyTop: "#112142", skyMid: "#274373", skyBot: "#63729e", ridge1: "#425b8a", ridge2: "#2b3f69", snowFront: "#3f5785", snowTop: "#aec4e8" }
     ];
 
-    // Motor d'àudio sintetitzat suau (Web Audio API)
+    const SpriteAssets = (() => {
+      const candidates = ["trineu.png", "assets/trineu.png"];
+      const sleighImg = new Image();
+      let sleighReady = false;
+      let sleighTry = 0;
+
+      function tryLoadSleigh() {
+        if (sleighTry >= candidates.length) return;
+        sleighImg.src = candidates[sleighTry++];
+      }
+      sleighImg.onload = () => { sleighReady = true; };
+      sleighImg.onerror = tryLoadSleigh;
+      tryLoadSleigh();
+
+      function loadDeerSlot(baseName) {
+        const paths = [baseName, `assets/${baseName}`];
+        const img = new Image();
+        const info = { img, ready: false, idx: 0 };
+        function nextPath() {
+          if (info.idx >= paths.length) return;
+          img.src = paths[info.idx++];
+        }
+        img.onload = () => { info.ready = true; };
+        img.onerror = nextPath;
+        nextPath();
+        return info;
+      }
+
+      const regularSlots = [
+        loadDeerSlot("rens_1.png"),
+        loadDeerSlot("rens_2.png"),
+        loadDeerSlot("rens_3.png")
+      ];
+      const guideSlot = loadDeerSlot("rens_4.png");
+
+      function getRegularFrame(phaseOffset) {
+        const ready = regularSlots.filter((s) => s.ready);
+        if (ready.length === 0) return null;
+        const idx = Math.floor(Math.abs(phaseOffset)) % ready.length;
+        return ready[idx].img;
+      }
+
+      return {
+        hasSleigh: () => sleighReady,
+        sleighImg,
+        getRegularFrame,
+        hasGuide: () => guideSlot.ready,
+        guideImg: guideSlot.img
+      };
+    })();
+
     const AudioEngine = (() => {
       let ac = null;
       let muted = false;
@@ -585,6 +650,8 @@
       return { init, toggleMute, star, gift, bump, wind };
     })();
 
+    const TRAIN_OFFSETS = [0, 56, 84, 112, 142];
+
     const state = {
       mode: "menu",
       w: 1280,
@@ -592,10 +659,11 @@
       dpr: 1,
       worldX: 0,
       distance: 0,
+      levelStartDistance: 0,
       gifts: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_poster_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_turbo_sky_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
@@ -605,14 +673,18 @@
       holdingBrake: false,
       holdingBoost: false,
       sleigh: {
-        x: 280,
+        x: 215,
         y: 250,
-        vx: 360,
+        vx: 365,
         vy: 0,
         angle: -0.15,
         grounded: false,
-        phase: 0
+        phase: 0,
+        liftOffset: 150,
+        serpentAmp: 15
       },
+      splineStep: 250,
+      splineNodes: [],
       stars: [],
       rocks: [],
       ramps: [],
@@ -630,6 +702,73 @@
       }))
     };
 
+    function currentLevelCfg() {
+      return LEVELS[(state.level - 1) % LEVELS.length];
+    }
+
+    function catmullRom(p0, p1, p2, p3, t) {
+      const t2 = t * t;
+      const t3 = t2 * t;
+      return 0.5 * (
+        (2 * p1) +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+      );
+    }
+
+    function nodeHeightForIndex(idx) {
+      const base = state.h * 0.77;
+      if (idx <= 1) return base;
+      const wave = Math.sin(idx * 0.92) * 76 + Math.cos(idx * 1.55 + 0.5) * 38;
+      return Math.max(state.h * 0.56, Math.min(state.h * 0.89, base + wave));
+    }
+
+    function ensureSplineNodes(upToWorldX) {
+      while (state.splineNodes.length < 4 || state.splineNodes[state.splineNodes.length - 1].x < upToWorldX + state.splineStep * 3) {
+        const idx = state.splineNodes.length;
+        state.splineNodes.push({
+          x: idx * state.splineStep,
+          y: nodeHeightForIndex(idx)
+        });
+      }
+    }
+
+    function groundYAt(wx) {
+      ensureSplineNodes(wx + state.splineStep);
+      const step = state.splineStep;
+      const i = Math.max(1, Math.min(state.splineNodes.length - 3, Math.floor(wx / step)));
+      const p0 = state.splineNodes[i - 1];
+      const p1 = state.splineNodes[i];
+      const p2 = state.splineNodes[i + 1];
+      const p3 = state.splineNodes[i + 2];
+      const t = Math.max(0, Math.min(1, (wx - p1.x) / step));
+      return catmullRom(p0.y, p1.y, p2.y, p3.y, t);
+    }
+
+    function groundSlopeAt(wx) {
+      const d = 8;
+      return Math.atan2(groundYAt(wx + d) - groundYAt(wx - d), d * 2);
+    }
+
+    function sampleSerpentPoseAt(offsetX, liftHeight, serpentAmp, canFly) {
+      const sl = state.sleigh;
+      const screenX = sl.x + offsetX;
+      const wx = state.worldX + screenX;
+      const gy = groundYAt(wx);
+      const slope = groundSlopeAt(wx);
+
+      const wavePhase = (wx * 0.014) - sl.phase * 0.45;
+      const sinWave = Math.sin(wavePhase) * serpentAmp;
+      const sinSlope = Math.cos(wavePhase) * (serpentAmp * 0.014);
+
+      const y = Math.max(state.h * 0.24, gy - liftHeight + sinWave);
+      const baseAngle = canFly ? slope - 0.18 : slope;
+      const angle = Math.max(-0.55, Math.min(0.62, baseAngle + sinSlope));
+
+      return { x: screenX, y, angle, gy, slope };
+    }
+
     function resize() {
       state.dpr = Math.min(window.devicePixelRatio || 1, 2);
       state.w = window.innerWidth;
@@ -637,24 +776,13 @@
       canvas.width = Math.floor(state.w * state.dpr);
       canvas.height = Math.floor(state.h * state.dpr);
       ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-      state.sleigh.x = Math.min(310, state.w * 0.24);
-    }
-
-    function groundYAt(wx) {
-      const base = state.h * 0.77;
-      const w1 = Math.sin(wx * 0.0021) * 52;
-      const w2 = Math.cos(wx * 0.0046 + 0.8) * 24;
-      return base + w1 + w2;
-    }
-
-    function groundSlopeAt(wx) {
-      const d = 4;
-      return Math.atan2(groundYAt(wx + d) - groundYAt(wx - d), d * 2);
+      state.sleigh.x = Math.min(220, state.w * 0.18);
     }
 
     function resetWorld() {
       state.worldX = 0;
       state.distance = 0;
+      state.levelStartDistance = 0;
       state.gifts = 0;
       state.timeLeft = 65;
       state.level = 1;
@@ -662,11 +790,19 @@
       state.turboTimer = 0;
       state.multiplier = 1;
       state.comboFill = 0;
-      state.sleigh.vx = 365;
-      state.sleigh.vy = 0;
-      state.sleigh.y = groundYAt(state.sleigh.x) - 135;
-      state.sleigh.angle = -0.18;
-      state.sleigh.grounded = false;
+      state.splineNodes = [];
+      ensureSplineNodes(4200);
+
+      const sl = state.sleigh;
+      sl.vx = 365;
+      sl.vy = 0;
+      sl.liftOffset = 155;
+      sl.serpentAmp = 15;
+      sl.grounded = false;
+
+      const p0 = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
+      sl.y = p0.y;
+      sl.angle = p0.angle;
 
       state.stars = [];
       state.rocks = [];
@@ -678,7 +814,7 @@
       state.trail = [];
       state.particles = [];
 
-      for (let x = 620; x < 4200; x += 480) {
+      for (let x = 520; x < 4200; x += 420) {
         spawnSection(x);
       }
       updateHud();
@@ -686,7 +822,7 @@
 
     function spawnSection(x) {
       const roll = Math.random();
-      if (roll < 0.28) {
+      if (roll < 0.25) {
         state.houses.push({
           worldX: x,
           w: 112,
@@ -694,18 +830,18 @@
           delivered: false,
           smokeSeed: Math.random() * 10
         });
-      } else if (roll < 0.50) {
+      } else if (roll < 0.44) {
         state.rocks.push({
           worldX: x,
           r: 18 + Math.random() * 8
         });
-      } else if (roll < 0.66) {
+      } else if (roll < 0.62) {
         state.ramps.push({
           worldX: x,
           w: 92,
           h: 26
         });
-      } else if (roll < 0.82) {
+      } else if (roll < 0.80) {
         state.bridges.push({
           worldX: x,
           w: 135
@@ -717,13 +853,14 @@
         });
       }
 
-      if (Math.random() < 0.65) {
-        const count = 2 + Math.floor(Math.random() * 2);
-        const baseStarY = state.h * (0.28 + Math.random() * 0.24);
+      // Estrelles de puntes accessibles i amb bona presència de Turbo
+      if (Math.random() < 0.86) {
+        const count = 3 + Math.floor(Math.random() * 2);
+        const baseStarY = state.h * (0.40 + Math.random() * 0.22);
         for (let i = 0; i < count; i++) {
-          const isTurbo = i === count - 1 && Math.random() < 0.22;
+          const isTurbo = i === count - 1 && Math.random() < 0.45;
           state.stars.push({
-            worldX: x + 130 + i * 44,
+            worldX: x + 90 + i * 42,
             y: baseStarY + Math.sin(i * 1.1) * 14,
             turbo: isTurbo,
             collected: false,
@@ -780,13 +917,16 @@
         if (s.x < -0.02) s.x = 1.02;
       }
 
+      const sl = state.sleigh;
+      const leadOffset = TRAIN_OFFSETS[TRAIN_OFFSETS.length - 1];
+
       if (state.mode !== "playing") {
         if (state.mode === "menu") {
           state.worldX += 245 * dt;
-          const gy = groundYAt(state.worldX + state.sleigh.x);
-          state.sleigh.y = gy - 135 + Math.sin(state.worldX * 0.006) * 22;
-          state.sleigh.angle = -0.16 + Math.cos(state.worldX * 0.006) * 0.08;
-          state.sleigh.phase += dt * 11;
+          sl.phase += dt * 12;
+          const pose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
+          sl.y = pose.y;
+          sl.angle = pose.angle;
           pushTrail(dt);
         }
         updateParticles(dt);
@@ -804,111 +944,98 @@
         state.magic = state.maxMagic;
       }
 
-      const sl = state.sleigh;
-      const gy = groundYAt(state.worldX + sl.x);
-      const slope = groundSlopeAt(state.worldX + sl.x);
+      const leadPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, false);
+      const sleighPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
+      const downhillAccel = Math.sin(leadPose.slope * 0.65 + sleighPose.slope * 0.35) * 190;
 
-      let targetVx = 365 + (state.level - 1) * 26;
-      if (state.turboTimer > 0) targetVx += 185;
-      if (state.holdingBoost) targetVx += 125;
+      let targetVx = 360 + (state.level - 1) * 24 + downhillAccel;
+      if (state.turboTimer > 0) targetVx += 210;
+      if (state.holdingBoost) targetVx += 130;
       if (state.holdingBrake) targetVx -= 145;
-      targetVx = Math.max(185, Math.min(660, targetVx));
-      sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 4.2);
+      targetVx = Math.max(185, Math.min(720, targetVx));
+      sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 4.6);
 
       state.worldX += sl.vx * dt;
       state.distance += (sl.vx * dt) / 13;
 
-      const lvl = Math.min(4, Math.floor(state.distance / 500) + 1);
-      if (lvl > state.level) {
-        state.level = lvl;
-        state.timeLeft += 20;
+      const lvlCfg = currentLevelCfg();
+      const levelProgressMeters = state.distance - state.levelStartDistance;
+      if (levelProgressMeters >= lvlCfg.targetMeters) {
+        state.levelStartDistance = state.distance;
+        state.level += 1;
+        state.timeLeft = Math.min(99, state.timeLeft + 25);
+        addCombo(0.5);
         AudioEngine.gift();
+        addParticles(sl.x + 50, sl.y - 30, "#ffe082", 18, 160);
       }
 
+      // Enlairament molt més alt i àgil per arribar fàcilment a les estrelles
       const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
       if (canFly) {
         sl.grounded = false;
-        sl.vy -= 900 * dt;
+        sl.liftOffset = Math.min(430, sl.liftOffset + 320 * dt);
+        sl.serpentAmp = 18;
         if (state.turboTimer <= 0) {
-          state.magic = Math.max(0, state.magic - 22 * dt);
+          state.magic = Math.max(0, state.magic - 16 * dt);
         }
       } else {
-        sl.vy += 650 * dt;
-        state.magic = Math.min(state.maxMagic, state.magic + 7.5 * dt);
+        sl.liftOffset = Math.max(2, sl.liftOffset - 135 * dt);
+        sl.serpentAmp = sl.liftOffset > 12 ? 15 : 9;
+        state.magic = Math.min(state.maxMagic, state.magic + 10 * dt);
       }
 
-      sl.vy = Math.max(-350, Math.min(450, sl.vy));
-      sl.y += sl.vy * dt;
-
-      // Rampes de fusta ben construïdes
-      let onRamp = false;
       for (const ramp of state.ramps) {
         const rx = ramp.worldX - state.worldX;
-        if (sl.x > rx && sl.x < rx + ramp.w) {
-          const t = (sl.x - rx) / ramp.w;
-          const rampTop = gy - t * ramp.h;
-          if (sl.y >= rampTop - 8) {
-            sl.y = rampTop;
-            sl.vy = Math.min(sl.vy, -145);
-            sl.angle = -0.32;
-            onRamp = true;
-            state.magic = Math.min(state.maxMagic, state.magic + 20 * dt);
-            if (Math.random() < 0.5) addParticles(sl.x + 14, sl.y + 2, "#ffd97d", 1, 85);
-          }
+        const headX = sl.x + leadOffset;
+        if (headX > rx && headX < rx + ramp.w) {
+          sl.liftOffset = Math.min(380, sl.liftOffset + 300 * dt);
+          state.magic = Math.min(state.maxMagic, state.magic + 22 * dt);
+          if (Math.random() < 0.5) addParticles(sl.x + 20, sl.y - sl.liftOffset, "#ffd97d", 1, 85);
         }
       }
 
-      if (!onRamp) {
-        if (sl.y >= gy - 2) {
-          sl.y = gy - 2;
-          sl.vy = 0;
-          sl.grounded = true;
-          sl.angle += (slope - sl.angle) * Math.min(1, dt * 13);
-          if (state.holdingBrake) {
-            sl.angle -= 0.08;
-            if (Math.random() < 0.65) addParticles(sl.x - 20, sl.y, "#dce9fc", 1, 60);
-          } else if (Math.random() < 0.22) {
-            addParticles(sl.x - 20, sl.y, "#c7daf7", 1, 35);
-          }
-        } else {
-          sl.grounded = false;
-          const desired = canFly ? -0.32 : Math.max(-0.38, Math.min(0.5, sl.vy * 0.0013));
-          sl.angle += (desired - sl.angle) * Math.min(1, dt * 7.5);
-        }
+      const curPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, canFly);
+      sl.grounded = sl.liftOffset <= 3;
+      sl.y = curPose.y;
+      sl.angle = curPose.angle + (sl.grounded && state.holdingBrake ? -0.06 : 0);
+
+      if (sl.grounded && state.holdingBrake && Math.random() < 0.65) {
+        addParticles(sl.x - 20, curPose.gy, "#dce9fc", 1, 60);
+      } else if (sl.grounded && Math.random() < 0.22) {
+        addParticles(sl.x - 20, curPose.gy, "#c7daf7", 1, 35);
       }
 
-      sl.phase += dt * (sl.grounded ? 13 : 9);
+      sl.phase += dt * (sl.grounded ? 14 : 11);
       pushTrail(dt);
 
-      // Estrelles de 5 puntes
+      const guidePose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, canFly);
       for (const st of state.stars) {
         if (st.collected) continue;
         st.rot += dt * 1.8;
         const sx = st.worldX - state.worldX;
-        const dx = sx - (sl.x + 88);
-        const dy = st.y - (sl.y - 30);
-        if (dx * dx + dy * dy < 42 * 42) {
+        const dx = sx - guidePose.x;
+        const dy = st.y - (guidePose.y - 24);
+        if (dx * dx + dy * dy < 54 * 54) {
           st.collected = true;
           if (st.turbo) {
-            state.turboTimer = 5.0;
+            state.turboTimer = 6.0;
             state.magic = state.maxMagic;
-            addCombo(0.68);
+            addCombo(0.75);
             AudioEngine.star(true);
-            addParticles(sx, st.y, "#ff7a7a", 16, 150);
+            addParticles(sx, st.y, "#ff7a7a", 18, 160);
           } else {
-            state.magic = Math.min(state.maxMagic, state.magic + 20);
+            state.magic = Math.min(state.maxMagic, state.magic + 24);
             addCombo(0.34);
             AudioEngine.star(false);
-            addParticles(sx, st.y, "#ffd875", 9, 115);
+            addParticles(sx, st.y, "#ffd875", 10, 120);
           }
         }
       }
 
-      // Cases i entrega de regals
       for (const h of state.houses) {
         const hx = h.worldX - state.worldX;
         const hg = groundYAt(h.worldX + h.w * 0.5);
-        if (!h.delivered && Math.abs(sl.x - (hx + h.w * 0.5)) < 68 && Math.abs(sl.y - hg) < 62) {
+        if (!h.delivered && Math.abs(sl.x - (hx + h.w * 0.5)) < 68 && Math.abs(curPose.gy - hg) < 62) {
           h.delivered = true;
           state.gifts += 1 * state.multiplier;
           state.timeLeft = Math.min(99, state.timeLeft + 4);
@@ -918,7 +1045,6 @@
         }
       }
 
-      // Roques: frenada brusca si no se salten
       for (const rk of state.rocks) {
         const rx = rk.worldX - state.worldX;
         const rg = groundYAt(rk.worldX);
@@ -936,6 +1062,8 @@
         }
       }
 
+      ensureSplineNodes(state.worldX + state.w + 900);
+
       const maxX = Math.max(
         state.houses.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.rocks.reduce((m, o) => Math.max(m, o.worldX), 0),
@@ -944,7 +1072,7 @@
         state.fences.reduce((m, o) => Math.max(m, o.worldX), 0)
       );
       if (maxX < state.worldX + state.w + 900) {
-        spawnSection(maxX + 440 + Math.random() * 180);
+        spawnSection(maxX + 420 + Math.random() * 160);
       }
 
       state.stars = state.stars.filter((o) => !o.collected && o.worldX - state.worldX > -140);
@@ -962,19 +1090,19 @@
 
     function pushTrail(dt) {
       const sl = state.sleigh;
-      const cos = Math.cos(sl.angle);
-      const sin = Math.sin(sl.angle);
-      // Posició sota els rens i el trineu per imitar l'estela màgica del pòster
-      const tailX = sl.x + 115 * cos - (-32) * sin;
-      const tailY = sl.y + 115 * sin + (-32) * cos;
+      const leadOffset = TRAIN_OFFSETS[TRAIN_OFFSETS.length - 1];
+      const gPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, false);
+      const leadX = gPose.x + 20 * Math.cos(gPose.angle);
+      const leadY = gPose.y - 22 + 20 * Math.sin(gPose.angle);
+
       state.trail.push({
-        x: tailX,
-        y: tailY,
+        x: leadX,
+        y: leadY,
         life: 0.55,
         maxLife: 0.55,
         spark: Math.random() < 0.45
       });
-      if (state.trail.length > 65) state.trail.shift();
+      if (state.trail.length > 70) state.trail.shift();
       for (const pt of state.trail) {
         pt.x -= sl.vx * dt;
         pt.life -= dt;
@@ -997,7 +1125,7 @@
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_poster_best", String(state.best));
+        localStorage.setItem("vol_nadal_turbo_sky_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1007,11 +1135,14 @@
     }
 
     function updateHud() {
+      const cfg = currentLevelCfg();
+      const lapMeters = Math.max(0, state.distance - state.levelStartDistance);
+      const pct = Math.min(100, (lapMeters / cfg.targetMeters) * 100);
       hudDistance.textContent = Math.floor(state.distance).toLocaleString("ca-ES");
       hudGifts.textContent = String(state.gifts);
-      const kmh = Math.round(state.sleigh.vx * 0.22);
-      const biome = BIOMES[(state.level - 1) % BIOMES.length];
-      hudMeta.textContent = `NIVELL ${state.level} · ${biome.name} · ${Math.ceil(state.timeLeft)}S · ${kmh} KM/H`;
+      const turboTag = state.turboTimer > 0 ? " · TURBO ACTIU" : "";
+      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}`;
+      lapBarFill.style.width = `${pct}%`;
       noseFill.style.width = `${Math.max(0, Math.min(100, (state.magic / state.maxMagic) * 100))}%`;
       hudMult.textContent = `x${state.multiplier}`;
       const offset = 163.36 * (1 - Math.min(1, state.comboFill));
@@ -1019,19 +1150,17 @@
     }
 
     function draw() {
-      const biome = BIOMES[(state.level - 1) % BIOMES.length];
+      const cfg = currentLevelCfg();
       const w = state.w;
       const h = state.h;
 
-      // Cel degradat atmosfèric
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
-      sky.addColorStop(0, biome.skyTop);
-      sky.addColorStop(0.55, biome.skyMid);
-      sky.addColorStop(1, biome.skyBot);
+      sky.addColorStop(0, cfg.skyTop);
+      sky.addColorStop(0.55, cfg.skyMid);
+      sky.addColorStop(1, cfg.skyBot);
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Estrelles petites del cel
       ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
       for (let i = 0; i < 28; i++) {
         const sx = ((i * 197) % 1000) / 1000 * w;
@@ -1039,7 +1168,6 @@
         ctx.fillRect(sx, sy, 1.6, 1.6);
       }
 
-      // Lluna plena amb halo i cràters subtils (com al pòster)
       const moonX = w * 0.66;
       const moonY = h * 0.52;
       const moonR = Math.min(w, h) * 0.115;
@@ -1064,11 +1192,9 @@
       ctx.arc(moonX + moonR * 0.12, moonY - moonR * 0.32, moonR * 0.12, 0, Math.PI * 2);
       ctx.fill();
 
-      // Capes de serralades amb avets i boira suau
-      drawRidgeWithTrees(state.worldX * 0.14, h * 0.56, 56, biome.ridge1, 14);
-      drawRidgeWithTrees(state.worldX * 0.28, h * 0.65, 44, biome.ridge2, 18);
+      drawRidgeWithTrees(state.worldX * 0.14, h * 0.56, 56, cfg.ridge1, 14);
+      drawRidgeWithTrees(state.worldX * 0.28, h * 0.65, 44, cfg.ridge2, 18);
 
-      // Boira atmosfèrica entre plans
       const mist = ctx.createLinearGradient(0, h * 0.54, 0, h * 0.75);
       mist.addColorStop(0, "rgba(175, 196, 230, 0)");
       mist.addColorStop(0.5, "rgba(175, 196, 230, 0.22)");
@@ -1076,7 +1202,6 @@
       ctx.fillStyle = mist;
       ctx.fillRect(0, h * 0.54, w, h * 0.22);
 
-      // Estols d'aus nocturnes
       for (const b of state.birds) {
         const bx = b.worldX - state.worldX;
         if (bx < -60 || bx > w + 60) continue;
@@ -1090,7 +1215,6 @@
         ctx.stroke();
       }
 
-      // Cases estil pòster (teulada gruixuda nevada, xemeneia fumejant i finestra càlida)
       for (const house of state.houses) {
         const hx = house.worldX - state.worldX;
         if (hx < -160 || hx > w + 160) continue;
@@ -1098,7 +1222,6 @@
         drawPosterHouse(hx, hy, house.w, house.h, house.delivered, house.smokeSeed);
       }
 
-      // Ponts de fusta decoratius
       for (const br of state.bridges) {
         const bx = br.worldX - state.worldX;
         if (bx < -180 || bx > w + 180) continue;
@@ -1106,21 +1229,37 @@
         drawWoodenBridge(bx, by, br.w);
       }
 
-      // Pista de neu principal amb degradat de profunditat
-      const snowGrad = ctx.createLinearGradient(0, h * 0.68, 0, h);
-      snowGrad.addColorStop(0, biome.snowTop);
-      snowGrad.addColorStop(1, biome.snowFront);
+      const metersPerPx = 1 / 13;
+      const goalWorldX = (state.levelStartDistance + cfg.targetMeters) / metersPerPx;
+      const goalScreenX = goalWorldX - state.worldX;
+      if (goalScreenX > -120 && goalScreenX < w + 120) {
+        const gy = groundYAt(goalWorldX);
+        drawLevelFinishGate(goalScreenX, gy, state.level);
+      }
+
+      const snowGrad = ctx.createLinearGradient(0, h * 0.65, 0, h);
+      snowGrad.addColorStop(0, cfg.snowTop);
+      snowGrad.addColorStop(1, cfg.snowFront);
       ctx.fillStyle = snowGrad;
       ctx.beginPath();
       ctx.moveTo(0, h);
-      for (let x = 0; x <= w + 24; x += 24) {
+      for (let x = 0; x <= w + 16; x += 16) {
         ctx.lineTo(x, groundYAt(state.worldX + x));
       }
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
 
-      // Tanques rústiques de fusta
+      ctx.strokeStyle = "rgba(232, 243, 255, 0.58)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w + 16; x += 16) {
+        const sy = groundYAt(state.worldX + x);
+        if (x === 0) ctx.moveTo(x, sy);
+        else ctx.lineTo(x, sy);
+      }
+      ctx.stroke();
+
       for (const fn of state.fences) {
         const fx = fn.worldX - state.worldX;
         if (fx < -120 || fx > w + 120) continue;
@@ -1128,7 +1267,6 @@
         drawFence(fx, fy, fn.w);
       }
 
-      // Rampes de fusta ben dissenyades (amb bigues i neu a sobre)
       for (const ramp of state.ramps) {
         const rx = ramp.worldX - state.worldX;
         if (rx < -140 || rx > w + 140) continue;
@@ -1136,7 +1274,6 @@
         drawWoodenRamp(rx, ry, ramp.w, ramp.h);
       }
 
-      // Roques nevades a saltar
       for (const rk of state.rocks) {
         const rx = rk.worldX - state.worldX;
         if (rx < -90 || rx > w + 90) continue;
@@ -1144,15 +1281,13 @@
         drawSnowRock(rx, ry, rk.r);
       }
 
-      // Estrelles de 5 puntes (normals i Turbo)
       for (const st of state.stars) {
         if (st.collected) continue;
         const sx = st.worldX - state.worldX;
         if (sx < -50 || sx > w + 50) continue;
-        drawFivePointStar(sx, st.y, st.turbo ? 12 : 8, st.rot, st.turbo);
+        drawFivePointStar(sx, st.y, st.turbo ? 13 : 9, st.rot, st.turbo);
       }
 
-      // Estela vermella i daurada del nas de Rudolf (com al pòster)
       for (let i = 0; i < state.trail.length; i++) {
         const pt = state.trail[i];
         const ratio = Math.max(0, pt.life / pt.maxLife);
@@ -1164,10 +1299,17 @@
         ctx.fill();
       }
 
-      // Pare Noel, trineu i 5 rens detallats
-      drawDetailedSantaSleigh(state.sleigh);
+      const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
+      const poses = TRAIN_OFFSETS.map((off) =>
+        sampleSerpentPoseAt(off, state.sleigh.liftOffset, state.sleigh.serpentAmp, canFly)
+      );
 
-      // Partícules i neu
+      drawSyncedReins(poses);
+      drawSyncedSleigh(poses[0]);
+      for (let i = 1; i < poses.length; i++) {
+        drawSyncedDeer(poses[i], i - 1, i === poses.length - 1, state.sleigh.phase);
+      }
+
       for (const p of state.particles) {
         ctx.fillStyle = p.color;
         ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1185,6 +1327,185 @@
       }
     }
 
+    function anchorLocal(pose, lx, ly) {
+      const c = Math.cos(pose.angle);
+      const s = Math.sin(pose.angle);
+      return {
+        x: pose.x + lx * c - ly * s,
+        y: pose.y + lx * s + ly * c
+      };
+    }
+
+    function drawSyncedReins(poses) {
+      const pts = [anchorLocal(poses[0], 14, -22)];
+      for (let i = 1; i < poses.length; i++) {
+        pts.push(anchorLocal(poses[i], 2, -14));
+      }
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(222, 234, 255, 0.56)";
+      ctx.lineWidth = 1.15;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 3, b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSyncedSleigh(pose) {
+      ctx.save();
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(pose.angle);
+
+      if (SpriteAssets.hasSleigh()) {
+        const w = 96;
+        const h = 62;
+        ctx.drawImage(SpriteAssets.sleighImg, -w * 0.52, -h * 0.82, w, h);
+        ctx.restore();
+        return;
+      }
+
+      const rim = "#b9d0f5";
+      const dark = "#0e172e";
+      ctx.strokeStyle = rim;
+      ctx.fillStyle = dark;
+      ctx.lineWidth = 1.7;
+
+      ctx.beginPath();
+      ctx.moveTo(-34, 2);
+      ctx.lineTo(24, 2);
+      ctx.bezierCurveTo(36, 2, 40, -10, 31, -13);
+      ctx.moveTo(-22, 2);
+      ctx.lineTo(-22, -9);
+      ctx.moveTo(14, 2);
+      ctx.lineTo(14, -9);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-32, -9);
+      ctx.lineTo(24, -9);
+      ctx.quadraticCurveTo(30, -24, 18, -26);
+      ctx.lineTo(8, -20);
+      ctx.lineTo(-18, -20);
+      ctx.quadraticCurveTo(-30, -32, -38, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-20, -24, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-2, -26, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-1, -34, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-6, -36);
+      ctx.lineTo(-14, -39);
+      ctx.lineTo(-2, -41);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawSyncedDeer(pose, index, isGuide, phase) {
+      ctx.save();
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(pose.angle);
+
+      const sprite = isGuide && SpriteAssets.hasGuide()
+        ? SpriteAssets.guideImg
+        : SpriteAssets.getRegularFrame(phase * 0.35 + index * 0.85);
+
+      if (sprite) {
+        const w = isGuide ? 46 : 42;
+        const h = isGuide ? 44 : 40;
+        ctx.drawImage(sprite, -w * 0.5, -h * 0.85, w, h);
+        ctx.restore();
+        return;
+      }
+
+      const swing = Math.sin(phase + index * 1.1) * 7;
+      ctx.fillStyle = "#0e172e";
+      ctx.strokeStyle = isGuide ? "#f0a8a8" : "#b9d0f5";
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(7, -16);
+      ctx.lineTo(13, -25);
+      ctx.lineTo(18, -23);
+      ctx.lineTo(11, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-7, -10);
+      ctx.lineTo(-12 + swing, -1);
+      ctx.moveTo(7, -10);
+      ctx.lineTo(11 - swing, -1);
+      ctx.stroke();
+
+      if (isGuide) {
+        const glow = ctx.createRadialGradient(19, -23, 1, 19, -23, 18);
+        glow.addColorStop(0, "rgba(255, 80, 80, 0.95)");
+        glow.addColorStop(1, "rgba(255, 45, 45, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(19, -23, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ff4242";
+        ctx.beginPath();
+        ctx.arc(19, -23, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawLevelFinishGate(x, y, lvl) {
+      ctx.save();
+      ctx.strokeStyle = "#ffe082";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 26, y + 4);
+      ctx.lineTo(x - 26, y - 95);
+      ctx.moveTo(x + 26, y + 4);
+      ctx.lineTo(x + 26, y - 95);
+      ctx.moveTo(x - 32, y - 95);
+      ctx.lineTo(x + 32, y - 95);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 224, 130, 0.16)";
+      ctx.fillRect(x - 24, y - 92, 48, 92);
+
+      ctx.fillStyle = "#fff3c4";
+      ctx.font = "700 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`NIVELL ${lvl + 1}`, x, y - 104);
+      ctx.restore();
+    }
+
     function drawRidgeWithTrees(offset, baseY, amp, color, treeSize) {
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -1197,7 +1518,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Avets en silueta sobre la carena
       const step = treeSize * 2.1;
       const start = Math.floor(offset / step) * step;
       for (let wx = start; wx < offset + state.w + step; wx += step) {
@@ -1214,11 +1534,9 @@
 
     function drawPosterHouse(x, groundY, w, h, delivered, seed) {
       ctx.save();
-      // Cos fosc de la casa
       ctx.fillStyle = "#19294a";
       ctx.fillRect(x, groundY - h + 22, w, h - 18);
 
-      // Xemeneia + fum suau
       const chimX = x + w * 0.72;
       const chimY = groundY - h - 4;
       ctx.fillStyle = "#14223d";
@@ -1234,7 +1552,6 @@
         ctx.fill();
       }
 
-      // Teulada gruixuda coberta de neu (com al pòster)
       ctx.fillStyle = "#9bb3db";
       ctx.beginPath();
       ctx.moveTo(x - 10, groundY - h + 26);
@@ -1246,7 +1563,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Finestres càlides
       ctx.fillStyle = delivered ? "#7ce0a5" : "#ffd27d";
       ctx.fillRect(x + 18, groundY - h + 34, 15, 15);
       ctx.fillRect(x + w - 34, groundY - h + 34, 15, 15);
@@ -1302,7 +1618,6 @@
 
     function drawWoodenRamp(x, y, w, h) {
       ctx.save();
-      // Estructura i bigues de fusta
       ctx.fillStyle = "#2b2024";
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -1321,7 +1636,6 @@
       ctx.lineTo(x + w - 4, y + 5);
       ctx.stroke();
 
-      // Capa superior de neu sobre la rampa
       ctx.strokeStyle = "#d9e8ff";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1343,7 +1657,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Reflex de neu al cim de la roca
       ctx.strokeStyle = "#bfd5f7";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1360,12 +1673,12 @@
       ctx.rotate(rot);
 
       if (isTurbo) {
-        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 2.2);
-        g.addColorStop(0, "rgba(255, 110, 110, 0.85)");
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 2.4);
+        g.addColorStop(0, "rgba(255, 110, 110, 0.9)");
         g.addColorStop(1, "rgba(255, 110, 110, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+        ctx.arc(0, 0, radius * 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1381,168 +1694,6 @@
       }
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
-    }
-
-    function drawDetailedSantaSleigh(sl) {
-      ctx.save();
-      ctx.translate(sl.x, sl.y);
-      ctx.rotate(sl.angle);
-
-      const rim = "#b9d0f5";
-      const dark = "#0e172e";
-
-      // 1. Trineu clàssic amb volutes i patins corbats (estil pòster)
-      ctx.strokeStyle = rim;
-      ctx.fillStyle = dark;
-      ctx.lineWidth = 1.7;
-
-      // Patí inferior
-      ctx.beginPath();
-      ctx.moveTo(-34, 2);
-      ctx.lineTo(24, 2);
-      ctx.bezierCurveTo(36, 2, 40, -10, 31, -13);
-      ctx.moveTo(-22, 2);
-      ctx.lineTo(-22, -9);
-      ctx.moveTo(14, 2);
-      ctx.lineTo(14, -9);
-      ctx.stroke();
-
-      // Caixa del trineu
-      ctx.beginPath();
-      ctx.moveTo(-32, -9);
-      ctx.lineTo(24, -9);
-      ctx.quadraticCurveTo(30, -24, 18, -26);
-      ctx.lineTo(8, -20);
-      ctx.lineTo(-18, -20);
-      ctx.quadraticCurveTo(-30, -32, -38, -24);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Sac de regals al darrere
-      ctx.beginPath();
-      ctx.arc(-20, -24, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Pare Noel amb gorra i barba
-      ctx.beginPath();
-      ctx.arc(-2, -26, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(-1, -34, 5.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Gorra inclinada
-      ctx.beginPath();
-      ctx.moveTo(-6, -36);
-      ctx.lineTo(-14, -39);
-      ctx.lineTo(-2, -41);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // 2. Equip de 5 rens (dues parelles + en Rudolf líder al davant)
-      const deerList = [
-        { x: 46, y: -12, scale: 0.92, phase: 0.0, leader: false },
-        { x: 56, y: -16, scale: 0.90, phase: 0.9, leader: false },
-        { x: 82, y: -18, scale: 0.95, phase: 1.8, leader: false },
-        { x: 92, y: -22, scale: 0.93, phase: 2.7, leader: false },
-        { x: 122, y: -26, scale: 1.02, phase: 3.5, leader: true }
-      ];
-
-      // Regnes des del Pare Noel fins als rens
-      ctx.strokeStyle = "rgba(216, 230, 252, 0.5)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(6, -26);
-      ctx.quadraticCurveTo(45, -18, 82, -22);
-      ctx.lineTo(122, -30);
-      ctx.stroke();
-
-      for (const d of deerList) {
-        ctx.save();
-        ctx.translate(d.x, d.y);
-        ctx.scale(d.scale, d.scale);
-        ctx.rotate(-0.14);
-
-        const swing = Math.sin(sl.phase + d.phase) * 7.5;
-        ctx.fillStyle = dark;
-        ctx.strokeStyle = d.leader ? "#f0a8a8" : rim;
-        ctx.lineWidth = 1.5;
-
-        // Cos estilitzat
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Coll i cap
-        ctx.beginPath();
-        ctx.moveTo(8, -2);
-        ctx.lineTo(14, -12);
-        ctx.lineTo(20, -10);
-        ctx.lineTo(19, -6);
-        ctx.lineTo(12, 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Banyes ramificades
-        ctx.beginPath();
-        ctx.moveTo(13, -12);
-        ctx.lineTo(11, -21);
-        ctx.moveTo(12, -16);
-        ctx.lineTo(8, -18);
-        ctx.moveTo(15, -12);
-        ctx.lineTo(16, -21);
-        ctx.moveTo(15, -17);
-        ctx.lineTo(19, -19);
-        ctx.stroke();
-
-        // Potes en galop
-        ctx.beginPath();
-        ctx.moveTo(-8, 4);
-        ctx.lineTo(-13 + swing, 14);
-        ctx.moveTo(-5, 4);
-        ctx.lineTo(-8 - swing * 0.7, 14);
-        ctx.moveTo(7, 4);
-        ctx.lineTo(12 - swing, 14);
-        ctx.moveTo(9, 4);
-        ctx.lineTo(14 + swing * 0.7, 13);
-        ctx.stroke();
-
-        // Arnès brillant al pit
-        ctx.strokeStyle = d.leader ? "rgba(255, 135, 135, 0.85)" : "rgba(216, 230, 252, 0.65)";
-        ctx.beginPath();
-        ctx.moveTo(6, -5);
-        ctx.lineTo(4, 5);
-        ctx.stroke();
-
-        // Nas vermell radiant d'en Rudolf
-        if (d.leader) {
-          const glow = ctx.createRadialGradient(21.5, -8.5, 1, 21.5, -8.5, 22);
-          glow.addColorStop(0, "rgba(255, 80, 80, 0.98)");
-          glow.addColorStop(0.4, "rgba(255, 45, 45, 0.45)");
-          glow.addColorStop(1, "rgba(255, 45, 45, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(21.5, -8.5, 22, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#ff4242";
-          ctx.beginPath();
-          ctx.arc(21, -8.5, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore();
-      }
-
       ctx.restore();
     }
 
