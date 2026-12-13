@@ -164,24 +164,30 @@
       top: 22px;
       right: 26px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       z-index: 15;
     }
 
     .hud-btn {
-      width: 40px;
+      min-width: 40px;
       height: 40px;
+      padding: 0 10px;
       border-radius: 11px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(14, 24, 48, 0.46);
       color: #eef4ff;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       backdrop-filter: blur(6px);
       display: grid;
       place-items: center;
-      transition: background 0.15s ease, transform 0.12s ease;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .hud-btn.ok {
+      border-color: rgba(124, 224, 165, 0.65);
+      color: #9df0be;
     }
 
     .hud-btn:hover {
@@ -384,8 +390,10 @@
     </div>
 
     <div class="hud-top-right">
+      <button class="hud-btn" id="btn-png" title="Carregar PNGs manualment (trineu.png, rens_1..4.png)">PNG 0/5</button>
       <button class="hud-btn" id="btn-pause" title="Pausa (P)">P</button>
       <button class="hud-btn" id="btn-sound" title="So">🔊</button>
+      <input type="file" id="png-picker" accept="image/png,image/webp" multiple style="display:none" />
     </div>
 
     <div class="hud-bottom-left">
@@ -409,7 +417,7 @@
         <h1>EL VOL DE NADAL</h1>
         <p>
           El trineu i els rens es mouen units com una <b>serp sinoidal</b> sobre la mateixa corba <b>Spline</b>.
-          Mantén premut (<b>Espai / Clic / Toc</b>) per enlairar-te ben alt amb en Rudolf, agafar les estrelles de puntes amb <b>Turbo</b> i creuar la meta de cada nivell.
+          Al nivell 2 hauràs de saltar per sobre dels <b>boscos d'avets</b> i aprofitar les estrelles de puntes amb <b>Turbo</b>.
         </p>
         <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
       </div>
@@ -465,6 +473,8 @@
     const btnStart = document.getElementById("btn-start");
     const btnResume = document.getElementById("btn-resume");
     const btnRestart = document.getElementById("btn-restart");
+    const btnPng = document.getElementById("btn-png");
+    const pngPicker = document.getElementById("png-picker");
     const btnPause = document.getElementById("btn-pause");
     const btnSound = document.getElementById("btn-sound");
     const btnBrake = document.getElementById("btn-brake");
@@ -481,54 +491,77 @@
       { name: "POL NORD", targetMeters: 1850, skyTop: "#112142", skyMid: "#274373", skyBot: "#63729e", ridge1: "#425b8a", ridge2: "#2b3f69", snowFront: "#3f5785", snowTop: "#aec4e8" }
     ];
 
+    // Prioritza ./assets/ (estructura del repositori trineunocturn) i permet selecció manual de fitxers
     const SpriteAssets = (() => {
-      const candidates = ["trineu.png", "assets/trineu.png"];
-      const sleighImg = new Image();
-      let sleighReady = false;
-      let sleighTry = 0;
+      const CACHE_VER = "v3";
+      const slots = {
+        "trineu.png": { img: new Image(), ready: false },
+        "rens_1.png": { img: new Image(), ready: false },
+        "rens_2.png": { img: new Image(), ready: false },
+        "rens_3.png": { img: new Image(), ready: false },
+        "rens_4.png": { img: new Image(), ready: false }
+      };
 
-      function tryLoadSleigh() {
-        if (sleighTry >= candidates.length) return;
-        sleighImg.src = candidates[sleighTry++];
+      function updateStatusBadge() {
+        const count = Object.values(slots).filter((s) => s.ready).length;
+        btnPng.textContent = `PNG ${count}/5`;
+        if (count === 5) btnPng.classList.add("ok");
+        else btnPng.classList.remove("ok");
       }
-      sleighImg.onload = () => { sleighReady = true; };
-      sleighImg.onerror = tryLoadSleigh;
-      tryLoadSleigh();
 
-      function loadDeerSlot(baseName) {
-        const paths = [baseName, `assets/${baseName}`];
-        const img = new Image();
-        const info = { img, ready: false, idx: 0 };
-        function nextPath() {
-          if (info.idx >= paths.length) return;
-          img.src = paths[info.idx++];
+      function bindAsset(name) {
+        const slot = slots[name];
+        const paths = [
+          `./assets/${name}?${CACHE_VER}`,
+          `assets/${name}?${CACHE_VER}`,
+          `./${name}?${CACHE_VER}`
+        ];
+        let idx = 0;
+
+        function tryNext() {
+          if (idx >= paths.length) return;
+          slot.img.src = paths[idx++];
         }
-        img.onload = () => { info.ready = true; };
-        img.onerror = nextPath;
-        nextPath();
-        return info;
+
+        slot.img.onload = () => {
+          if (slot.img.naturalWidth > 0) {
+            slot.ready = true;
+            updateStatusBadge();
+          }
+        };
+        slot.img.onerror = tryNext;
+        tryNext();
       }
 
-      const regularSlots = [
-        loadDeerSlot("rens_1.png"),
-        loadDeerSlot("rens_2.png"),
-        loadDeerSlot("rens_3.png")
-      ];
-      const guideSlot = loadDeerSlot("rens_4.png");
+      Object.keys(slots).forEach(bindAsset);
+      updateStatusBadge();
+
+      btnPng.addEventListener("click", () => pngPicker.click());
+      pngPicker.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const file of files) {
+          const key = file.name.toLowerCase();
+          if (slots[key]) {
+            const url = URL.createObjectURL(file);
+            slots[key].img.src = url;
+          }
+        }
+      });
 
       function getRegularFrame(phaseOffset) {
-        const ready = regularSlots.filter((s) => s.ready);
+        const regularKeys = ["rens_1.png", "rens_2.png", "rens_3.png"];
+        const ready = regularKeys.map((k) => slots[k]).filter((s) => s.ready);
         if (ready.length === 0) return null;
         const idx = Math.floor(Math.abs(phaseOffset)) % ready.length;
         return ready[idx].img;
       }
 
       return {
-        hasSleigh: () => sleighReady,
-        sleighImg,
+        hasSleigh: () => slots["trineu.png"].ready,
+        sleighImg: slots["trineu.png"].img,
         getRegularFrame,
-        hasGuide: () => guideSlot.ready,
-        guideImg: guideSlot.img
+        hasGuide: () => slots["rens_4.png"].ready,
+        guideImg: slots["rens_4.png"].img
       };
     })();
 
@@ -650,7 +683,7 @@
       return { init, toggleMute, star, gift, bump, wind };
     })();
 
-    const TRAIN_OFFSETS = [0, 56, 84, 112, 142];
+    const TRAIN_OFFSETS = [0, 58, 88, 118, 148];
 
     const state = {
       mode: "menu",
@@ -663,7 +696,7 @@
       gifts: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_turbo_sky_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_assets_v3_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
@@ -687,6 +720,7 @@
       splineNodes: [],
       stars: [],
       rocks: [],
+      pineTrees: [],
       ramps: [],
       houses: [],
       bridges: [],
@@ -806,6 +840,7 @@
 
       state.stars = [];
       state.rocks = [];
+      state.pineTrees = [];
       state.ramps = [];
       state.houses = [];
       state.bridges = [];
@@ -821,39 +856,73 @@
     }
 
     function spawnSection(x) {
+      const isLevel2 = state.level === 2;
       const roll = Math.random();
-      if (roll < 0.25) {
-        state.houses.push({
-          worldX: x,
-          w: 112,
-          h: 74,
-          delivered: false,
-          smokeSeed: Math.random() * 10
-        });
-      } else if (roll < 0.44) {
-        state.rocks.push({
-          worldX: x,
-          r: 18 + Math.random() * 8
-        });
-      } else if (roll < 0.62) {
-        state.ramps.push({
-          worldX: x,
-          w: 92,
-          h: 26
-        });
-      } else if (roll < 0.80) {
-        state.bridges.push({
-          worldX: x,
-          w: 135
-        });
+
+      if (isLevel2) {
+        if (roll < 0.08) {
+          state.houses.push({
+            worldX: x,
+            w: 112,
+            h: 74,
+            delivered: false,
+            smokeSeed: Math.random() * 10
+          });
+        } else if (roll < 0.68) {
+          const clusterCount = 2 + Math.floor(Math.random() * 2);
+          for (let t = 0; t < clusterCount; t++) {
+            state.pineTrees.push({
+              worldX: x + t * 30,
+              h: 34 + Math.random() * 16,
+              w: 22 + Math.random() * 8,
+              hit: false
+            });
+          }
+        } else if (roll < 0.84) {
+          state.ramps.push({
+            worldX: x,
+            w: 92,
+            h: 26
+          });
+        } else {
+          state.fences.push({
+            worldX: x,
+            w: 74
+          });
+        }
       } else {
-        state.fences.push({
-          worldX: x,
-          w: 74
-        });
+        if (roll < 0.25) {
+          state.houses.push({
+            worldX: x,
+            w: 112,
+            h: 74,
+            delivered: false,
+            smokeSeed: Math.random() * 10
+          });
+        } else if (roll < 0.44) {
+          state.rocks.push({
+            worldX: x,
+            r: 18 + Math.random() * 8
+          });
+        } else if (roll < 0.62) {
+          state.ramps.push({
+            worldX: x,
+            w: 92,
+            h: 26
+          });
+        } else if (roll < 0.80) {
+          state.bridges.push({
+            worldX: x,
+            w: 135
+          });
+        } else {
+          state.fences.push({
+            worldX: x,
+            w: 74
+          });
+        }
       }
 
-      // Estrelles de puntes accessibles i amb bona presència de Turbo
       if (Math.random() < 0.86) {
         const count = 3 + Math.floor(Math.random() * 2);
         const baseStarY = state.h * (0.40 + Math.random() * 0.22);
@@ -969,7 +1038,6 @@
         addParticles(sl.x + 50, sl.y - 30, "#ffe082", 18, 160);
       }
 
-      // Enlairament molt més alt i àgil per arribar fàcilment a les estrelles
       const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
       if (canFly) {
         sl.grounded = false;
@@ -1045,6 +1113,24 @@
         }
       }
 
+      for (const tree of state.pineTrees) {
+        if (tree.hit) continue;
+        const tx = tree.worldX - state.worldX;
+        const ty = groundYAt(tree.worldX);
+        const dx = Math.abs(tx - (sl.x + 12));
+        const treeTopY = ty - tree.h * 0.85;
+        if (dx < tree.w * 0.42 && sl.y > treeTopY && sl.y < ty + 6) {
+          tree.hit = true;
+          if (state.turboTimer <= 0) {
+            sl.vx *= 0.52;
+            state.multiplier = 1;
+            state.comboFill = 0;
+            AudioEngine.bump(false);
+          }
+          addParticles(tx, ty - tree.h * 0.45, "#a9d6a3", 12, 130);
+        }
+      }
+
       for (const rk of state.rocks) {
         const rx = rk.worldX - state.worldX;
         const rg = groundYAt(rk.worldX);
@@ -1067,6 +1153,7 @@
       const maxX = Math.max(
         state.houses.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.rocks.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.pineTrees.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.ramps.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.bridges.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.fences.reduce((m, o) => Math.max(m, o.worldX), 0)
@@ -1077,6 +1164,7 @@
 
       state.stars = state.stars.filter((o) => !o.collected && o.worldX - state.worldX > -140);
       state.rocks = state.rocks.filter((o) => o.worldX - state.worldX > -140);
+      state.pineTrees = state.pineTrees.filter((o) => o.worldX - state.worldX > -140);
       state.ramps = state.ramps.filter((o) => o.worldX - state.worldX > -180);
       state.houses = state.houses.filter((o) => o.worldX - state.worldX > -240);
       state.bridges = state.bridges.filter((o) => o.worldX - state.worldX > -240);
@@ -1125,7 +1213,7 @@
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_turbo_sky_best", String(state.best));
+        localStorage.setItem("vol_nadal_assets_v3_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1260,6 +1348,13 @@
       }
       ctx.stroke();
 
+      for (const tree of state.pineTrees) {
+        const tx = tree.worldX - state.worldX;
+        if (tx < -90 || tx > w + 90) continue;
+        const ty = groundYAt(tree.worldX);
+        drawObstaclePineTree(tx, ty, tree.w, tree.h, tree.hit);
+      }
+
       for (const fn of state.fences) {
         const fx = fn.worldX - state.worldX;
         if (fx < -120 || fx > w + 120) continue;
@@ -1327,6 +1422,38 @@
       }
     }
 
+    function drawObstaclePineTree(x, y, w, h, hit) {
+      ctx.save();
+      ctx.globalAlpha = hit ? 0.45 : 1;
+
+      ctx.fillStyle = "#2b1d1a";
+      ctx.fillRect(x - 3, y - 8, 6, 10);
+
+      const tiers = 3;
+      for (let t = 0; t < tiers; t++) {
+        const tierTop = y - h + t * (h * 0.25);
+        const tierBot = tierTop + h * 0.44;
+        const tierHalfW = (w * 0.5) * (0.55 + t * 0.24);
+
+        ctx.fillStyle = "#19334d";
+        ctx.beginPath();
+        ctx.moveTo(x, tierTop);
+        ctx.lineTo(x - tierHalfW, tierBot);
+        ctx.lineTo(x + tierHalfW, tierBot);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#b8d0f2";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, tierTop);
+        ctx.lineTo(x - tierHalfW * 0.75, tierBot - 3);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
     function anchorLocal(pose, lx, ly) {
       const c = Math.cos(pose.angle);
       const s = Math.sin(pose.angle);
@@ -1362,9 +1489,9 @@
       ctx.rotate(pose.angle);
 
       if (SpriteAssets.hasSleigh()) {
-        const w = 96;
-        const h = 62;
-        ctx.drawImage(SpriteAssets.sleighImg, -w * 0.52, -h * 0.82, w, h);
+        const w = 104;
+        const h = 68;
+        ctx.drawImage(SpriteAssets.sleighImg, -w * 0.52, -h * 0.84, w, h);
         ctx.restore();
         return;
       }
@@ -1432,9 +1559,9 @@
         : SpriteAssets.getRegularFrame(phase * 0.35 + index * 0.85);
 
       if (sprite) {
-        const w = isGuide ? 46 : 42;
-        const h = isGuide ? 44 : 40;
-        ctx.drawImage(sprite, -w * 0.5, -h * 0.85, w, h);
+        const w = isGuide ? 50 : 46;
+        const h = isGuide ? 48 : 44;
+        ctx.drawImage(sprite, -w * 0.5, -h * 0.88, w, h);
         ctx.restore();
         return;
       }
