@@ -65,19 +65,33 @@
     }
 
     .gift-line {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       margin-top: 6px;
       font-size: clamp(16px, 2vw, 22px);
       font-weight: 500;
-      color: rgba(220, 231, 250, 0.9);
+      color: rgba(220, 231, 250, 0.92);
+      transform-origin: left center;
+      transition: transform 0.24s cubic-bezier(0.22, 1.4, 0.36, 1), color 0.22s ease, text-shadow 0.22s ease;
+    }
+
+    .gift-line.pop {
+      transform: scale(1.32);
+      color: #ffe082;
+      text-shadow: 0 0 16px rgba(255, 214, 102, 0.85), 0 2px 10px rgba(7, 14, 32, 0.65);
     }
 
     .gift-icon {
       width: 20px;
       height: 20px;
-      opacity: 0.88;
+      opacity: 0.9;
+      transition: transform 0.24s cubic-bezier(0.22, 1.4, 0.36, 1), filter 0.22s ease;
+    }
+
+    .gift-line.pop .gift-icon {
+      transform: rotate(-10deg) scale(1.12);
+      filter: drop-shadow(0 0 8px rgba(255, 214, 102, 0.8));
     }
 
     .meta-line {
@@ -116,6 +130,12 @@
       gap: 12px;
       pointer-events: none;
       z-index: 10;
+      transition: transform 0.2s cubic-bezier(0.22, 1.45, 0.36, 1), filter 0.2s ease;
+    }
+
+    .hud-top-center.boost-hit {
+      transform: translateX(-50%) scale(1.14);
+      filter: drop-shadow(0 0 18px rgba(255, 110, 110, 0.95));
     }
 
     .rudolph-hud-svg {
@@ -137,13 +157,18 @@
       backdrop-filter: blur(4px);
     }
 
+    .hud-top-center.boost-hit .nose-capsule {
+      border-color: #ffe082;
+      box-shadow: 0 0 28px rgba(255, 224, 130, 0.85), inset 0 0 12px rgba(255, 120, 120, 0.5);
+    }
+
     #nose-fill {
       height: 100%;
       width: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(165, 24, 38, 0.85) 0%, rgba(235, 58, 68, 0.95) 75%, #ff9b9b 100%);
+      background: linear-gradient(90deg, rgba(165, 24, 38, 0.92) 0%, rgba(235, 58, 68, 0.98) 75%, #ff9b9b 100%);
       box-shadow: 0 0 14px rgba(255, 95, 95, 0.85);
-      transition: width 0.08s linear;
+      transition: width 0.04s linear;
     }
 
     .nose-text {
@@ -235,12 +260,18 @@
       position: absolute;
       right: 26px;
       bottom: 22px;
-      width: 62px;
-      height: 62px;
+      width: 66px;
+      height: 66px;
       display: grid;
       place-items: center;
       pointer-events: none;
       z-index: 10;
+      transition: transform 0.18s cubic-bezier(0.22, 1.45, 0.36, 1), filter 0.18s ease;
+    }
+
+    .hud-bottom-right.mult-hit {
+      transform: scale(1.24);
+      filter: drop-shadow(0 0 14px currentColor);
     }
 
     .hud-bottom-right svg {
@@ -253,25 +284,26 @@
 
     .mult-track {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.12);
-      stroke-width: 2.6;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 3.2;
     }
 
     .mult-arc {
       fill: none;
-      stroke: rgba(232, 240, 255, 0.72);
-      stroke-width: 2.6;
+      stroke: #9ec5ff;
+      stroke-width: 3.4;
       stroke-linecap: round;
       stroke-dasharray: 163.36;
-      stroke-dashoffset: 110;
-      transition: stroke-dashoffset 0.14s linear;
+      stroke-dashoffset: 163.36;
+      transition: stroke-dashoffset 0.05s linear, stroke 0.14s ease;
     }
 
     #hud-mult {
-      font-size: 20px;
-      font-weight: 500;
-      color: rgba(235, 242, 255, 0.88);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      font-size: 21px;
+      font-weight: 700;
+      color: #9ec5ff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      transition: color 0.14s ease, text-shadow 0.14s ease;
     }
 
     .overlay {
@@ -280,8 +312,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(8, 15, 32, 0.45);
-      backdrop-filter: blur(4px);
+      background: rgba(8, 15, 32, 0.55);
+      backdrop-filter: blur(5px);
       z-index: 25;
       padding: 20px;
     }
@@ -291,27 +323,27 @@
     }
 
     .card {
-      width: min(460px, 100%);
+      width: min(520px, 100%);
       border-radius: 22px;
-      background: rgba(12, 22, 44, 0.86);
+      background: rgba(12, 22, 44, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 26px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .card h1 {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       margin-bottom: 8px;
     }
 
     .card p {
       font-size: 13.5px;
-      color: rgba(222, 233, 252, 0.84);
+      color: rgba(222, 233, 252, 0.86);
       line-height: 1.5;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .btn-main {
@@ -328,7 +360,38 @@
       box-shadow: 0 10px 26px rgba(217, 38, 56, 0.4);
     }
 
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef4ff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .choices-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
     .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
@@ -339,7 +402,7 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
-      padding: 12px 8px;
+      padding: 12px 10px;
     }
 
     .stat-tile span {
@@ -347,6 +410,7 @@
       font-size: 11px;
       color: rgba(210, 224, 250, 0.72);
       margin-bottom: 4px;
+      letter-spacing: 0.05em;
     }
 
     .stat-tile strong {
@@ -364,7 +428,7 @@
         <span id="hud-distance">0</span>
         <span class="distance-unit">m</span>
       </div>
-      <div class="gift-line">
+      <div class="gift-line" id="gift-counter-box">
         <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="8" width="18" height="13" rx="1.5" />
           <path d="M2 8h20v3H2zM12 8v13M12 8c-1.5-3-5-3.5-5-1s3.5 1 5 1zm0 0c1.5-3 5-3.5 5-1s-3.5 1-5 1z" />
@@ -377,7 +441,7 @@
       </div>
     </div>
 
-    <div class="hud-top-center">
+    <div class="hud-top-center" id="nose-hud-box">
       <svg class="rudolph-hud-svg" viewBox="0 0 42 34" aria-hidden="true">
         <path d="M10 27 L14 18 L24 15 L30 10 L35 12 L32 16 L27 18 L25 27 L22 27 L21 20 L16 20 L14 27 L11 27 Z" fill="#e64545"/>
         <path d="M26 11 L24 4 M24 7 L21 6 M28 10 L31 4 M30 7 L33 6" stroke="#ff6b6b" stroke-width="1.6" stroke-linecap="round"/>
@@ -404,7 +468,7 @@
       <button class="ctrl-pill" id="btn-boost">IMPULS (→)</button>
     </div>
 
-    <div class="hud-bottom-right">
+    <div class="hud-bottom-right" id="mult-hud-box">
       <svg viewBox="0 0 62 62">
         <circle class="mult-track" cx="31" cy="31" r="26" />
         <circle class="mult-arc" id="mult-arc" cx="31" cy="31" r="26" />
@@ -416,10 +480,39 @@
       <div class="card">
         <h1>EL VOL DE NADAL</h1>
         <p>
-          El <b>NOSE BOOST</b> es gasta més ràpid: aprofita les estrelles de puntes amb <b>Turbo</b>!
-          Cada nivell té el seu propi estil (<b>cases</b>, <b>cabanes</b> amb avets, <b>edificis</b> i <b>tendes</b>) ben espaiats.
+          Esquiva els <b>globus</b> del cel al Nivell 1, salta <b>avets</b> al Nivell 2, vigila els <b>trens</b> al Nivell 3 i esquiva <b>roques i ossos polars</b> al Pol Nord.
+          El <b>NOSE BOOST</b> es gasta ràpid quan puges i <b>no gasta per la neu</b>.
         </p>
         <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="level-overlay">
+      <div class="card">
+        <h1 id="lvl-summary-title">RESUM NIVELL 1</h1>
+        <p id="lvl-summary-sub">Aturada del repartiment. Què vols fer ara?</p>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span id="lbl-delivered">CASES AMB REGAL</span>
+            <strong id="lvl-delivered">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-remaining">CASES PENDENTS</span>
+            <strong id="lvl-remaining">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-stars">ESTRELLES ACONSEGUIDES</span>
+            <strong id="lvl-stars">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span id="lbl-meters">METRES FETS</span>
+            <strong id="lvl-meters">0 m</strong>
+          </div>
+        </div>
+        <div class="choices-row">
+          <button class="btn-main" id="btn-continue-level">SEGUIM REPARTINT</button>
+          <button class="btn-secondary" id="btn-restart-level">TORNEM A COMENÇAR</button>
+        </div>
       </div>
     </div>
 
@@ -435,7 +528,7 @@
       <div class="card">
         <h1>FI DEL RECORREGUT</h1>
         <p>Els rens descansen a la neu després del repartiment nocturn.</p>
-        <div class="stats-grid">
+        <div class="stats-grid-3">
           <div class="stat-tile">
             <span>DISTÀNCIA</span>
             <strong id="end-distance">0 m</strong>
@@ -449,7 +542,7 @@
             <strong id="end-best">0 m</strong>
           </div>
         </div>
-        <button class="btn-main" id="btn-restart">TORNAR A JUGAR</button>
+        <button class="btn-main" id="btn-restart">TORNEM A COMENÇAR</button>
       </div>
     </div>
   </div>
@@ -459,18 +552,35 @@
     const ctx = canvas.getContext("2d");
 
     const hudDistance = document.getElementById("hud-distance");
+    const giftCounterBox = document.getElementById("gift-counter-box");
     const hudGifts = document.getElementById("hud-gifts");
     const hudMeta = document.getElementById("hud-meta");
     const lapBarFill = document.getElementById("lap-bar-fill");
+    const noseHudBox = document.getElementById("nose-hud-box");
     const noseFill = document.getElementById("nose-fill");
+    const multHudBox = document.getElementById("mult-hud-box");
     const hudMult = document.getElementById("hud-mult");
     const multArc = document.getElementById("mult-arc");
 
     const startOverlay = document.getElementById("start-overlay");
+    const levelOverlay = document.getElementById("level-overlay");
     const pauseOverlay = document.getElementById("pause-overlay");
     const gameoverOverlay = document.getElementById("gameover-overlay");
 
+    const lvlSummaryTitle = document.getElementById("lvl-summary-title");
+    const lvlSummarySub = document.getElementById("lvl-summary-sub");
+    const lblDelivered = document.getElementById("lbl-delivered");
+    const lblRemaining = document.getElementById("lbl-remaining");
+    const lblStars = document.getElementById("lbl-stars");
+    const lblMeters = document.getElementById("lbl-meters");
+    const lvlDelivered = document.getElementById("lvl-delivered");
+    const lvlRemaining = document.getElementById("lvl-remaining");
+    const lvlStars = document.getElementById("lvl-stars");
+    const lvlMeters = document.getElementById("lvl-meters");
+
     const btnStart = document.getElementById("btn-start");
+    const btnContinueLevel = document.getElementById("btn-continue-level");
+    const btnRestartLevel = document.getElementById("btn-restart-level");
     const btnResume = document.getElementById("btn-resume");
     const btnRestart = document.getElementById("btn-restart");
     const btnPng = document.getElementById("btn-png");
@@ -484,7 +594,57 @@
     const endGifts = document.getElementById("end-gifts");
     const endBest = document.getElementById("end-best");
 
-    // Cada nivell té un estil d'estructura propi: 'cases', 'cabanes', 'edificis' i 'tendes'
+    const MULT_COLORS = {
+      1: "#9ec5ff",
+      2: "#69f0ae",
+      3: "#ffe082",
+      4: "#ffab40",
+      5: "#ff6e6e",
+      6: "#ea80fc",
+      7: "#40c4ff",
+      8: "#ff4081"
+    };
+
+    const BALLOON_PALETTES = [
+      { body: "#e63946", stripe: "#ffd166" },
+      { body: "#2a9d8f", stripe: "#f4a261" },
+      { body: "#e76f51", stripe: "#e9c46a" },
+      { body: "#8338ec", stripe: "#ffbe0b" }
+    ];
+
+    let giftPopTimer = null;
+    function triggerGiftPop() {
+      giftCounterBox.classList.remove("pop");
+      void giftCounterBox.offsetWidth;
+      giftCounterBox.classList.add("pop");
+      clearTimeout(giftPopTimer);
+      giftPopTimer = setTimeout(() => {
+        giftCounterBox.classList.remove("pop");
+      }, 250);
+    }
+
+    let boostHitTimer = null;
+    function triggerBoostStarHighlight() {
+      noseHudBox.classList.remove("boost-hit");
+      void noseHudBox.offsetWidth;
+      noseHudBox.classList.add("boost-hit");
+      clearTimeout(boostHitTimer);
+      boostHitTimer = setTimeout(() => {
+        noseHudBox.classList.remove("boost-hit");
+      }, 280);
+    }
+
+    let multHitTimer = null;
+    function triggerMultHighlight() {
+      multHudBox.classList.remove("mult-hit");
+      void multHudBox.offsetWidth;
+      multHudBox.classList.add("mult-hit");
+      clearTimeout(multHitTimer);
+      multHitTimer = setTimeout(() => {
+        multHudBox.classList.remove("mult-hit");
+      }, 220);
+    }
+
     const LEVELS = [
       {
         name: "VALL NEVADA",
@@ -557,7 +717,7 @@
     ];
 
     const SpriteAssets = (() => {
-      const CACHE_VER = "v5";
+      const CACHE_VER = "v11";
       const slots = {
         "trineu.png": { img: new Image(), ready: false },
         "rens_1.png": { img: new Image(), ready: false },
@@ -758,9 +918,14 @@
       distance: 0,
       levelStartDistance: 0,
       gifts: 0,
+      lastShownGifts: 0,
+      totalStarsCount: 0,
+      levelStarsCount: 0,
+      levelStructuresSeen: 0,
+      levelStructuresDelivered: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_estils_v5_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_globus_v11_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
@@ -783,7 +948,10 @@
       splineStep: 250,
       splineNodes: [],
       stars: [],
+      balloons: [],
       rocks: [],
+      polarBears: [],
+      trains: [],
       pineTrees: [],
       ramps: [],
       structures: [],
@@ -877,13 +1045,22 @@
       state.sleigh.x = Math.min(220, state.w * 0.18);
     }
 
+    function resetLevelCountersOnly() {
+      state.levelStartDistance = state.distance;
+      state.levelStarsCount = 0;
+      state.levelStructuresSeen = 0;
+      state.levelStructuresDelivered = 0;
+    }
+
     function resetWorld() {
       state.worldX = 0;
       state.distance = 0;
-      state.levelStartDistance = 0;
       state.gifts = 0;
+      state.lastShownGifts = 0;
+      state.totalStarsCount = 0;
       state.timeLeft = 65;
       state.level = 1;
+      resetLevelCountersOnly();
       state.magic = 100;
       state.turboTimer = 0;
       state.multiplier = 1;
@@ -903,7 +1080,10 @@
       sl.angle = p0.angle;
 
       state.stars = [];
+      state.balloons = [];
       state.rocks = [];
+      state.polarBears = [];
+      state.trains = [];
       state.pineTrees = [];
       state.ramps = [];
       state.structures = [];
@@ -921,13 +1101,13 @@
       updateHud();
     }
 
-    // Genera un estil propi per nivell i retorna la separació fins a la següent secció (evitant fileres contínues)
     function spawnSection(x) {
       const cfg = currentLevelCfg();
       const style = cfg.structureStyle;
       const roll = Math.random();
 
       if (style === "cases") {
+        // Nivell 1: cases + alguns globus al cel que cal esquivar
         if (roll < 0.36) {
           const cluster = Math.random() < 0.45 ? 2 : 1;
           for (let k = 0; k < cluster; k++) {
@@ -937,6 +1117,7 @@
               w: 108,
               h: 72,
               delivered: false,
+              countedSeen: false,
               smokeSeed: Math.random() * 10
             });
           }
@@ -949,34 +1130,55 @@
         } else {
           state.fences.push({ worldX: x, w: 74 });
         }
+
+        // Globus al Nivell 1 per esquivar en volar
+        if (Math.random() < 0.48) {
+          const pal = BALLOON_PALETTES[Math.floor(Math.random() * BALLOON_PALETTES.length)];
+          state.balloons.push({
+            worldX: x + 150 + Math.random() * 90,
+            baseY: state.h * (0.28 + Math.random() * 0.24),
+            r: 20 + Math.random() * 5,
+            bobPhase: Math.random() * Math.PI * 2,
+            bobAmp: 12 + Math.random() * 10,
+            palette: pal,
+            hit: false
+          });
+        }
       } else if (style === "cabanes") {
-        // Nivell 2: boscos d'avets per saltar i cabanes ocasionals (mai enganxades)
-        if (roll < 0.14) {
+        if (roll < 0.10) {
           state.structures.push({
             kind: "cabanes",
             worldX: x,
             w: 96,
             h: 58,
             delivered: false,
+            countedSeen: false,
             smokeSeed: Math.random() * 10
           });
-        } else if (roll < 0.70) {
-          const treesInGroup = 2 + Math.floor(Math.random() * 2);
+        } else if (roll < 0.84) {
+          const treesInGroup = 3 + Math.floor(Math.random() * 3);
           for (let t = 0; t < treesInGroup; t++) {
             state.pineTrees.push({
-              worldX: x + t * 34,
-              h: 34 + Math.random() * 16,
+              worldX: x + t * 30,
+              h: 36 + Math.random() * 18,
               w: 22 + Math.random() * 8,
               hit: false
             });
           }
-        } else if (roll < 0.86) {
-          state.ramps.push({ worldX: x, w: 92, h: 26 });
         } else {
-          state.fences.push({ worldX: x, w: 74 });
+          state.ramps.push({ worldX: x, w: 92, h: 26 });
         }
       } else if (style === "edificis") {
-        if (roll < 0.36) {
+        if (roll < 0.42) {
+          state.trains.push({
+            worldX: x,
+            cars: 3 + Math.floor(Math.random() * 2),
+            carW: 54,
+            carH: 30,
+            speed: (Math.random() < 0.5 ? -1 : 1) * (95 + Math.random() * 55),
+            hit: false
+          });
+        } else if (roll < 0.72) {
           const cluster = Math.random() < 0.4 ? 2 : 1;
           for (let k = 0; k < cluster; k++) {
             state.structures.push({
@@ -985,36 +1187,40 @@
               w: 84,
               h: 102 + (k % 2) * 24,
               delivered: false,
+              countedSeen: false,
               smokeSeed: Math.random() * 10
             });
           }
-        } else if (roll < 0.56) {
-          state.rocks.push({ worldX: x, r: 20 + Math.random() * 7 });
-        } else if (roll < 0.76) {
-          state.ramps.push({ worldX: x, w: 96, h: 28 });
         } else {
-          state.fences.push({ worldX: x, w: 74 });
+          state.ramps.push({ worldX: x, w: 96, h: 28 });
         }
       } else {
-        // 'tendes' al nivell 4
-        if (roll < 0.36) {
-          const cluster = Math.random() < 0.45 ? 2 : 1;
-          for (let k = 0; k < cluster; k++) {
-            state.structures.push({
-              kind: "tendes",
-              worldX: x + k * 140,
-              w: 88,
-              h: 54,
-              delivered: false,
-              smokeSeed: Math.random() * 10
-            });
-          }
-        } else if (roll < 0.58) {
-          state.rocks.push({ worldX: x, r: 19 + Math.random() * 8 });
-        } else if (roll < 0.78) {
-          state.ramps.push({ worldX: x, w: 92, h: 26 });
+        if (roll < 0.34) {
+          state.rocks.push({
+            worldX: x,
+            r: 22 + Math.random() * 10
+          });
+        } else if (roll < 0.66) {
+          state.polarBears.push({
+            worldX: x,
+            w: 44,
+            h: 26,
+            paceAmp: 26 + Math.random() * 18,
+            pacePhase: Math.random() * Math.PI * 2,
+            hit: false
+          });
+        } else if (roll < 0.86) {
+          state.structures.push({
+            kind: "tendes",
+            worldX: x,
+            w: 88,
+            h: 54,
+            delivered: false,
+            countedSeen: false,
+            smokeSeed: Math.random() * 10
+          });
         } else {
-          state.fences.push({ worldX: x, w: 74 });
+          state.ramps.push({ worldX: x, w: 92, h: 26 });
         }
       }
 
@@ -1046,8 +1252,7 @@
         }
       }
 
-      // Separació àmplia perquè mai quedin estructures enganxades de forma contínua
-      return 540 + Math.random() * 220;
+      return 520 + Math.random() * 210;
     }
 
     function addParticles(x, y, color, count, speed = 115) {
@@ -1067,12 +1272,64 @@
       }
     }
 
-    function addCombo(val = 0.34) {
+    function addCombo(val = 0.65) {
+      const prevMult = state.multiplier;
       state.comboFill += val;
       while (state.comboFill >= 1) {
         state.comboFill -= 1;
         state.multiplier = Math.min(8, state.multiplier + 1);
       }
+      if (state.multiplier !== prevMult) {
+        triggerMultHighlight();
+      }
+    }
+
+    function openLevelSummary() {
+      state.mode = "level_summary";
+      state.holdingFly = false;
+      state.holdingBoost = false;
+      state.holdingBrake = false;
+
+      const isLevel4Finished = state.level === 4;
+      const totalMeters = Math.floor(state.distance);
+      const totalThings = state.gifts + state.totalStarsCount + totalMeters;
+
+      if (isLevel4Finished) {
+        lvlSummaryTitle.textContent = "SAC BUIT! EL PARE NOEL JA POT DESCANSAR";
+        lvlSummarySub.textContent =
+          "Ha repartit totes les joguines que hi havia dins el sac... però no tothom estarà content!";
+        lblDelivered.textContent = "TOTAL REGALS ENTREGATS";
+        lblRemaining.textContent = "COSES TOTALS";
+        lblStars.textContent = "ESTRELLES TOTALS";
+        lblMeters.textContent = "METRES TOTALS";
+
+        lvlDelivered.textContent = String(state.gifts);
+        lvlRemaining.textContent = String(totalThings);
+        lvlStars.textContent = String(state.totalStarsCount);
+        lvlMeters.textContent = `${totalMeters.toLocaleString("ca-ES")} m`;
+        btnContinueLevel.textContent = "SEGUIM REPARTINT";
+      } else {
+        const cfg = currentLevelCfg();
+        const metersDone = Math.max(0, Math.floor(state.distance - state.levelStartDistance));
+        const deliveredCount = state.levelStructuresDelivered;
+        const remainingCount = Math.max(0, state.levelStructuresSeen - deliveredCount);
+
+        lvlSummaryTitle.textContent = `NIVELL ${state.level} · ${cfg.name}`;
+        lvlSummarySub.textContent = "Resum d'estadístiques del nivell. Voleu continuar repartint o tornar a començar?";
+        lblDelivered.textContent = "CASES AMB REGAL";
+        lblRemaining.textContent = "CASES PENDENTS";
+        lblStars.textContent = "ESTRELLES ACONSEGUIDES";
+        lblMeters.textContent = "METRES FETS";
+
+        lvlDelivered.textContent = String(deliveredCount);
+        lvlRemaining.textContent = String(remainingCount);
+        lvlStars.textContent = String(state.levelStarsCount);
+        lvlMeters.textContent = `${metersDone} m`;
+        btnContinueLevel.textContent = "SEGUIM REPARTINT";
+      }
+
+      levelOverlay.classList.add("visible");
+      AudioEngine.gift();
     }
 
     function update(dt) {
@@ -1111,6 +1368,10 @@
         state.magic = state.maxMagic;
       }
 
+      for (const tr of state.trains) {
+        tr.worldX += tr.speed * dt;
+      }
+
       const leadPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, false);
       const sleighPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
       const downhillAccel = Math.sin(leadPose.slope * 0.65 + sleighPose.slope * 0.35) * 190;
@@ -1128,27 +1389,26 @@
       const lvlCfg = currentLevelCfg();
       const levelProgressMeters = state.distance - state.levelStartDistance;
       if (levelProgressMeters >= lvlCfg.targetMeters) {
-        state.levelStartDistance = state.distance;
-        state.level += 1;
-        state.timeLeft = Math.min(99, state.timeLeft + 25);
-        addCombo(0.5);
-        AudioEngine.gift();
-        addParticles(sl.x + 50, sl.y - 30, "#ffe082", 18, 160);
+        openLevelSummary();
+        return;
       }
 
-      // El Nose Boost es gasta més ràpid en volar i es recarrega més lentament
-      const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
-      if (canFly) {
+      const isClimbingOrFlying = state.holdingFly && (state.magic > 0.2 || state.turboTimer > 0);
+      const onSnow = sl.liftOffset <= 3 && !isClimbingOrFlying;
+
+      if (isClimbingOrFlying) {
         sl.grounded = false;
-        sl.liftOffset = Math.min(430, sl.liftOffset + 320 * dt);
+        sl.liftOffset = Math.min(430, sl.liftOffset + 340 * dt);
         sl.serpentAmp = 18;
         if (state.turboTimer <= 0) {
-          state.magic = Math.max(0, state.magic - 34 * dt);
+          state.magic = Math.max(0, state.magic - 52 * dt);
         }
       } else {
-        sl.liftOffset = Math.max(2, sl.liftOffset - 145 * dt);
+        sl.liftOffset = Math.max(2, sl.liftOffset - 155 * dt);
         sl.serpentAmp = sl.liftOffset > 12 ? 15 : 9;
-        state.magic = Math.min(state.maxMagic, state.magic + 5.5 * dt);
+        if (onSnow) {
+          state.magic = Math.min(state.maxMagic, state.magic + 9 * dt);
+        }
       }
 
       for (const ramp of state.ramps) {
@@ -1161,7 +1421,7 @@
         }
       }
 
-      const curPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, canFly);
+      const curPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, isClimbingOrFlying);
       sl.grounded = sl.liftOffset <= 3;
       sl.y = curPose.y;
       sl.angle = curPose.angle + (sl.grounded && state.holdingBrake ? -0.06 : 0);
@@ -1175,7 +1435,7 @@
       sl.phase += dt * (sl.grounded ? 14 : 11);
       pushTrail(dt);
 
-      const guidePose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, canFly);
+      const guidePose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, isClimbingOrFlying);
       for (const st of state.stars) {
         if (st.collected) continue;
         st.rot += dt * 1.8;
@@ -1184,31 +1444,94 @@
         const dy = st.y - (guidePose.y - 24);
         if (dx * dx + dy * dy < 54 * 54) {
           st.collected = true;
+          state.levelStarsCount += 1;
+          state.totalStarsCount += 1;
+          triggerBoostStarHighlight();
           if (st.turbo) {
             state.turboTimer = 6.0;
             state.magic = state.maxMagic;
-            addCombo(0.75);
+            addCombo(1.25);
             AudioEngine.star(true);
             addParticles(sx, st.y, "#ff7a7a", 18, 160);
           } else {
-            state.magic = Math.min(state.maxMagic, state.magic + 24);
-            addCombo(0.34);
+            state.magic = Math.min(state.maxMagic, state.magic + 28);
+            addCombo(0.75);
             AudioEngine.star(false);
             addParticles(sx, st.y, "#ffd875", 10, 120);
           }
         }
       }
 
+      // Col·lisió amb globus al Nivell 1 (comprovant el ren guia i el trineu)
+      const nowSec = performance.now() * 0.002;
+      for (const bl of state.balloons) {
+        if (bl.hit) continue;
+        const bx = bl.worldX - state.worldX;
+        const by = bl.baseY + Math.sin(nowSec + bl.bobPhase) * bl.bobAmp;
+        const hitGuide = Math.hypot(bx - guidePose.x, by - (guidePose.y - 22)) < bl.r + 22;
+        const hitSleigh = Math.hypot(bx - (sl.x + 10), by - (sl.y - 20)) < bl.r + 26;
+        if (hitGuide || hitSleigh) {
+          bl.hit = true;
+          if (state.turboTimer <= 0) {
+            sl.vx *= 0.50;
+            state.multiplier = 1;
+            state.comboFill = 0;
+            AudioEngine.bump(false);
+          }
+          addParticles(bx, by, bl.palette.stripe, 16, 150);
+        }
+      }
+
       for (const st of state.structures) {
         const sx = st.worldX - state.worldX;
+        if (!st.countedSeen && sx + st.w * 0.5 < sl.x + 20) {
+          st.countedSeen = true;
+          state.levelStructuresSeen += 1;
+        }
         const sg = groundYAt(st.worldX + st.w * 0.5);
         if (!st.delivered && Math.abs(sl.x - (sx + st.w * 0.5)) < 68 && Math.abs(curPose.gy - sg) < 64) {
           st.delivered = true;
+          state.levelStructuresDelivered += 1;
           state.gifts += 1 * state.multiplier;
           state.timeLeft = Math.min(99, state.timeLeft + 4);
-          addCombo(0.5);
+          addCombo(0.85);
           AudioEngine.gift();
           addParticles(sx + st.w * 0.5, sg - 28, "#ff6b6b", 12, 130);
+        }
+      }
+
+      for (const tr of state.trains) {
+        if (tr.hit) continue;
+        const totalW = tr.cars * (tr.carW + 6);
+        const startX = tr.worldX - state.worldX;
+        const centerWx = tr.worldX + totalW * 0.5;
+        const ty = groundYAt(centerWx);
+        if (sl.x + 18 > startX && sl.x - 16 < startX + totalW && sl.y > ty - tr.carH - 4 && sl.y < ty + 8) {
+          tr.hit = true;
+          if (state.turboTimer <= 0) {
+            sl.vx *= 0.45;
+            state.multiplier = 1;
+            state.comboFill = 0;
+            AudioEngine.bump(false);
+          }
+          addParticles(sl.x + 10, ty - tr.carH * 0.6, "#ffe082", 14, 140);
+        }
+      }
+
+      for (const bear of state.polarBears) {
+        if (bear.hit) continue;
+        const moveOffset = Math.sin(performance.now() * 0.002 + bear.pacePhase) * bear.paceAmp;
+        const bx = (bear.worldX + moveOffset) - state.worldX;
+        const by = groundYAt(bear.worldX + moveOffset);
+        if (Math.abs(bx - (sl.x + 12)) < bear.w * 0.55 && sl.y > by - bear.h - 4 && sl.y < by + 8) {
+          bear.hit = true;
+          if (state.turboTimer <= 0) {
+            sl.vx *= 0.46;
+            state.multiplier = 1;
+            state.comboFill = 0;
+            AudioEngine.bump(false);
+          }
+          addParticles(bx, by - bear.h * 0.5, "#eef6ff", 12, 135);
         }
       }
 
@@ -1252,17 +1575,22 @@
       const maxX = Math.max(
         state.structures.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.rocks.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.polarBears.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.trains.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.pineTrees.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.ramps.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.bridges.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.fences.reduce((m, o) => Math.max(m, o.worldX), 0)
       );
       if (maxX < state.worldX + state.w + 900) {
-        spawnSection(maxX + 540 + Math.random() * 200);
+        spawnSection(maxX + 520 + Math.random() * 200);
       }
 
       state.stars = state.stars.filter((o) => !o.collected && o.worldX - state.worldX > -140);
+      state.balloons = state.balloons.filter((o) => !o.hit && o.worldX - state.worldX > -140);
       state.rocks = state.rocks.filter((o) => o.worldX - state.worldX > -140);
+      state.polarBears = state.polarBears.filter((o) => o.worldX - state.worldX > -220);
+      state.trains = state.trains.filter((o) => o.worldX - state.worldX > -420);
       state.pineTrees = state.pineTrees.filter((o) => o.worldX - state.worldX > -140);
       state.ramps = state.ramps.filter((o) => o.worldX - state.worldX > -180);
       state.structures = state.structures.filter((o) => o.worldX - state.worldX > -260);
@@ -1312,7 +1640,7 @@
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_estils_v5_best", String(state.best));
+        localStorage.setItem("vol_nadal_globus_v11_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1326,12 +1654,25 @@
       const lapMeters = Math.max(0, state.distance - state.levelStartDistance);
       const pct = Math.min(100, (lapMeters / cfg.targetMeters) * 100);
       hudDistance.textContent = Math.floor(state.distance).toLocaleString("ca-ES");
+
+      if (state.gifts > state.lastShownGifts) {
+        triggerGiftPop();
+      }
+      state.lastShownGifts = state.gifts;
       hudGifts.textContent = String(state.gifts);
+
       const turboTag = state.turboTimer > 0 ? " · TURBO ACTIU" : "";
-      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} (${cfg.structureStyle.toUpperCase()}) · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}`;
+      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}`;
       lapBarFill.style.width = `${pct}%`;
       noseFill.style.width = `${Math.max(0, Math.min(100, (state.magic / state.maxMagic) * 100))}%`;
+
+      const multColor = MULT_COLORS[state.multiplier] || "#9ec5ff";
       hudMult.textContent = `x${state.multiplier}`;
+      hudMult.style.color = multColor;
+      hudMult.style.textShadow = `0 0 12px ${multColor}`;
+      multArc.style.stroke = multColor;
+      multHudBox.style.color = multColor;
+
       const offset = 163.36 * (1 - Math.min(1, state.comboFill));
       multArc.style.strokeDashoffset = String(offset);
     }
@@ -1411,8 +1752,8 @@
       ctx.arc(moonX + moonR * 0.12, moonY - moonR * 0.32, moonR * 0.12, 0, Math.PI * 2);
       ctx.fill();
 
-      drawRidgeWithTrees(state.worldX * 0.14, h * 0.55, cfg.ridgeAmp1, cfg.ridge1, state.level === 2 ? 19 : 14);
-      drawRidgeWithTrees(state.worldX * 0.28, h * 0.64, cfg.ridgeAmp2, cfg.ridge2, state.level === 2 ? 24 : 18);
+      drawRidgeWithTrees(state.worldX * 0.14, h * 0.55, cfg.ridgeAmp1, cfg.ridge1, state.level === 2 ? 22 : 14);
+      drawRidgeWithTrees(state.worldX * 0.28, h * 0.64, cfg.ridgeAmp2, cfg.ridge2, state.level === 2 ? 27 : 18);
 
       const mist = ctx.createLinearGradient(0, h * 0.53, 0, h * 0.75);
       mist.addColorStop(0, "rgba(180, 205, 235, 0)");
@@ -1479,6 +1820,21 @@
       }
       ctx.stroke();
 
+      for (const tr of state.trains) {
+        const startX = tr.worldX - state.worldX;
+        const totalW = tr.cars * (tr.carW + 6);
+        if (startX + totalW < -80 || startX > w + 80) continue;
+        drawTrainConvoy(tr, startX);
+      }
+
+      for (const bear of state.polarBears) {
+        const moveOffset = Math.sin(performance.now() * 0.002 + bear.pacePhase) * bear.paceAmp;
+        const bx = (bear.worldX + moveOffset) - state.worldX;
+        if (bx < -100 || bx > w + 100) continue;
+        const by = groundYAt(bear.worldX + moveOffset);
+        drawPolarBear(bx, by, bear.w, bear.h, bear.hit, moveOffset);
+      }
+
       for (const tree of state.pineTrees) {
         const tx = tree.worldX - state.worldX;
         if (tx < -90 || tx > w + 90) continue;
@@ -1505,6 +1861,16 @@
         if (rx < -90 || rx > w + 90) continue;
         const ry = groundYAt(rk.worldX);
         drawSnowRock(rx, ry, rk.r);
+      }
+
+      // Globus del Nivell 1 al cel
+      const nowSec = performance.now() * 0.002;
+      for (const bl of state.balloons) {
+        if (bl.hit) continue;
+        const bx = bl.worldX - state.worldX;
+        if (bx < -80 || bx > w + 80) continue;
+        const by = bl.baseY + Math.sin(nowSec + bl.bobPhase) * bl.bobAmp;
+        drawHotAirBalloon(bx, by, bl.r, bl.palette);
       }
 
       for (const st of state.stars) {
@@ -1553,6 +1919,140 @@
       }
     }
 
+    function drawHotAirBalloon(x, y, r, palette) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Cordes de la cistella
+      ctx.strokeStyle = "rgba(220, 232, 255, 0.75)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.35, r * 0.75);
+      ctx.lineTo(-r * 0.24, r * 1.32);
+      ctx.moveTo(r * 0.35, r * 0.75);
+      ctx.lineTo(r * 0.24, r * 1.32);
+      ctx.stroke();
+
+      // Cistella
+      ctx.fillStyle = "#5c3a21";
+      ctx.strokeStyle = "#d9b38c";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-r * 0.3, r * 1.32, r * 0.6, r * 0.42, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Globus aerostàtic
+      ctx.fillStyle = palette.body;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.1, r, Math.PI * 0.82, Math.PI * 2.18);
+      ctx.lineTo(r * 0.34, r * 0.85);
+      ctx.lineTo(-r * 0.34, r * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Franja central de contrast
+      ctx.fillStyle = palette.stripe;
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.05, r * 0.45, r * 0.92, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawTrainConvoy(tr, startX) {
+      ctx.save();
+      ctx.globalAlpha = tr.hit ? 0.5 : 1;
+
+      for (let c = 0; c < tr.cars; c++) {
+        const cx = startX + c * (tr.carW + 6);
+        const wx = state.worldX + cx + tr.carW * 0.5;
+        const gy = groundYAt(wx);
+        const slope = groundSlopeAt(wx);
+
+        ctx.save();
+        ctx.translate(cx + tr.carW * 0.5, gy - 4);
+        ctx.rotate(slope);
+
+        const isEngine = c === tr.cars - 1;
+        ctx.fillStyle = isEngine ? "#8f2434" : "#1c3354";
+        ctx.strokeStyle = "#cde0ff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-tr.carW * 0.5, -tr.carH, tr.carW, tr.carH - 4, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffe082";
+        for (let wIdx = -1; wIdx <= 1; wIdx++) {
+          ctx.fillRect(wIdx * 15 - 4, -tr.carH + 7, 8, 7);
+        }
+
+        ctx.fillStyle = "#0e172e";
+        ctx.beginPath();
+        ctx.arc(-tr.carW * 0.28, -2, 4, 0, Math.PI * 2);
+        ctx.arc(tr.carW * 0.28, -2, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isEngine) {
+          const glow = ctx.createRadialGradient(tr.carW * 0.52, -tr.carH * 0.5, 1, tr.carW * 0.52, -tr.carH * 0.5, 16);
+          glow.addColorStop(0, "rgba(255, 224, 130, 0.9)");
+          glow.addColorStop(1, "rgba(255, 224, 130, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(tr.carW * 0.52, -tr.carH * 0.5, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawPolarBear(x, y, w, h, hit, moveOffset) {
+      ctx.save();
+      ctx.globalAlpha = hit ? 0.45 : 1;
+      ctx.translate(x, y);
+
+      const step = Math.sin(performance.now() * 0.01 + moveOffset * 0.1) * 4;
+      ctx.fillStyle = "#eef6ff";
+      ctx.strokeStyle = "#8baad6";
+      ctx.lineWidth = 1.6;
+
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.55, w * 0.44, h * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(w * 0.42, -h * 0.68, w * 0.2, h * 0.2, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.26, -h * 0.32);
+      ctx.lineTo(-w * 0.30 + step, 0);
+      ctx.moveTo(-w * 0.12, -h * 0.32);
+      ctx.lineTo(-w * 0.10 - step, 0);
+      ctx.moveTo(w * 0.18, -h * 0.32);
+      ctx.lineTo(w * 0.22 - step, 0);
+      ctx.moveTo(w * 0.30, -h * 0.32);
+      ctx.lineTo(w * 0.34 + step, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1b2842";
+      ctx.beginPath();
+      ctx.arc(w * 0.58, -h * 0.70, 2.2, 0, Math.PI * 2);
+      ctx.arc(w * 0.46, -h * 0.74, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
     function drawStyledStructure(st, x, groundY) {
       ctx.save();
       const winColor = st.delivered ? "#7ce0a5" : "#ffd27d";
@@ -1591,7 +2091,6 @@
         ctx.fillRect(x + 18, groundY - st.h + 34, 15, 15);
         ctx.fillRect(x + st.w - 34, groundY - st.h + 34, 15, 15);
       } else if (st.kind === "cabanes") {
-        // Cabana rústica de troncs amb teulada nevada
         ctx.fillStyle = "#2b1d18";
         ctx.fillRect(x, groundY - st.h + 18, st.w, st.h - 14);
 
@@ -1615,7 +2114,6 @@
         ctx.fillStyle = winColor;
         ctx.fillRect(x + st.w * 0.5 - 8, groundY - st.h + 28, 16, 14);
       } else if (st.kind === "edificis") {
-        // Edifici alt amb finestres en graella i vora nevada
         ctx.fillStyle = "#132942";
         ctx.fillRect(x, groundY - st.h, st.w, st.h + 4);
 
@@ -1629,7 +2127,6 @@
           }
         }
       } else {
-        // 'tendes' polars còniques/cúpula
         ctx.fillStyle = "#2d1b4a";
         ctx.beginPath();
         ctx.moveTo(x, groundY + 2);
@@ -2030,6 +2527,10 @@
     }
 
     function setFly(active) {
+      if (state.mode !== "playing") {
+        state.holdingFly = false;
+        return;
+      }
       state.holdingFly = active;
       if (active) AudioEngine.init();
     }
@@ -2069,6 +2570,7 @@
       const on = (e) => {
         e.stopPropagation();
         e.preventDefault();
+        if (state.mode !== "playing") return;
         AudioEngine.init();
         state[prop] = true;
         el.classList.add("active");
@@ -2100,8 +2602,30 @@
       AudioEngine.init();
       resetWorld();
       startOverlay.classList.remove("visible");
+      levelOverlay.classList.remove("visible");
       gameoverOverlay.classList.remove("visible");
       pauseOverlay.classList.remove("visible");
+      state.mode = "playing";
+      lastTime = performance.now();
+    });
+
+    btnContinueLevel.addEventListener("click", () => {
+      AudioEngine.init();
+      state.level += 1;
+      state.timeLeft = Math.min(99, state.timeLeft + 25);
+      addCombo(0.75);
+      resetLevelCountersOnly();
+      levelOverlay.classList.remove("visible");
+      state.mode = "playing";
+      lastTime = performance.now();
+      updateHud();
+    });
+
+    btnRestartLevel.addEventListener("click", () => {
+      AudioEngine.init();
+      resetWorld();
+      levelOverlay.classList.remove("visible");
+      gameoverOverlay.classList.remove("visible");
       state.mode = "playing";
       lastTime = performance.now();
     });
@@ -2110,6 +2634,7 @@
       AudioEngine.init();
       resetWorld();
       gameoverOverlay.classList.remove("visible");
+      levelOverlay.classList.remove("visible");
       state.mode = "playing";
       lastTime = performance.now();
     });
