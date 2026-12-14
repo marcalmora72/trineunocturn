@@ -480,8 +480,7 @@
       <div class="card">
         <h1>EL VOL DE NADAL</h1>
         <p>
-          Esquiva els <b>globus</b> del cel al Nivell 1, salta <b>avets</b> al Nivell 2, vigila els <b>trens</b> al Nivell 3 i esquiva <b>roques i ossos polars</b> al Pol Nord.
-          El <b>NOSE BOOST</b> es gasta ràpid quan puges i <b>no gasta per la neu</b>.
+          El <b>NOSE BOOST</b> serveix per <b>anar més ràpid</b>, no per volar: puja i salta lliurement per recollir estrelles i superar els avets, esquiva els globus del Nivell 1, vigila els trens del Nivell 3 i esquiva roques i ossos polars al Pol Nord.
         </p>
         <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
       </div>
@@ -717,7 +716,7 @@
     ];
 
     const SpriteAssets = (() => {
-      const CACHE_VER = "v11";
+      const CACHE_VER = "v12";
       const slots = {
         "trineu.png": { img: new Image(), ready: false },
         "rens_1.png": { img: new Image(), ready: false },
@@ -925,13 +924,13 @@
       levelStructuresDelivered: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_globus_v11_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_speedboost_v12_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
       multiplier: 1,
       comboFill: 0,
-      holdingFly: false,
+      holdingSpeedBoost: false,
       holdingBrake: false,
       holdingBoost: false,
       sleigh: {
@@ -942,8 +941,8 @@
         angle: -0.15,
         grounded: false,
         phase: 0,
-        liftOffset: 150,
-        serpentAmp: 15
+        liftOffset: 175,
+        serpentAmp: 22
       },
       splineStep: 250,
       splineNodes: [],
@@ -1017,7 +1016,7 @@
       return Math.atan2(groundYAt(wx + d) - groundYAt(wx - d), d * 2);
     }
 
-    function sampleSerpentPoseAt(offsetX, liftHeight, serpentAmp, canFly) {
+    function sampleSerpentPoseAt(offsetX, liftHeight, serpentAmp) {
       const sl = state.sleigh;
       const screenX = sl.x + offsetX;
       const wx = state.worldX + screenX;
@@ -1029,8 +1028,7 @@
       const sinSlope = Math.cos(wavePhase) * (serpentAmp * 0.014);
 
       const y = Math.max(state.h * 0.24, gy - liftHeight + sinWave);
-      const baseAngle = canFly ? slope - 0.18 : slope;
-      const angle = Math.max(-0.55, Math.min(0.62, baseAngle + sinSlope));
+      const angle = Math.max(-0.55, Math.min(0.62, slope + sinSlope));
 
       return { x: screenX, y, angle, gy, slope };
     }
@@ -1071,11 +1069,11 @@
       const sl = state.sleigh;
       sl.vx = 365;
       sl.vy = 0;
-      sl.liftOffset = 155;
-      sl.serpentAmp = 15;
+      sl.liftOffset = 185;
+      sl.serpentAmp = 24;
       sl.grounded = false;
 
-      const p0 = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
+      const p0 = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp);
       sl.y = p0.y;
       sl.angle = p0.angle;
 
@@ -1107,7 +1105,6 @@
       const roll = Math.random();
 
       if (style === "cases") {
-        // Nivell 1: cases + alguns globus al cel que cal esquivar
         if (roll < 0.36) {
           const cluster = Math.random() < 0.45 ? 2 : 1;
           for (let k = 0; k < cluster; k++) {
@@ -1131,7 +1128,6 @@
           state.fences.push({ worldX: x, w: 74 });
         }
 
-        // Globus al Nivell 1 per esquivar en volar
         if (Math.random() < 0.48) {
           const pal = BALLOON_PALETTES[Math.floor(Math.random() * BALLOON_PALETTES.length)];
           state.balloons.push({
@@ -1224,9 +1220,9 @@
         }
       }
 
-      if (Math.random() < 0.86) {
+      if (Math.random() < 0.88) {
         const count = 3 + Math.floor(Math.random() * 2);
-        const baseStarY = state.h * (0.38 + Math.random() * 0.24);
+        const baseStarY = state.h * (0.44 + Math.random() * 0.22);
         for (let i = 0; i < count; i++) {
           const isTurbo = i === count - 1 && Math.random() < 0.48;
           state.stars.push({
@@ -1286,7 +1282,7 @@
 
     function openLevelSummary() {
       state.mode = "level_summary";
-      state.holdingFly = false;
+      state.holdingSpeedBoost = false;
       state.holdingBoost = false;
       state.holdingBrake = false;
 
@@ -1348,7 +1344,7 @@
         if (state.mode === "menu") {
           state.worldX += 245 * dt;
           sl.phase += dt * 12;
-          const pose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
+          const pose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp);
           sl.y = pose.y;
           sl.angle = pose.angle;
           pushTrail(dt);
@@ -1372,16 +1368,18 @@
         tr.worldX += tr.speed * dt;
       }
 
-      const leadPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, false);
-      const sleighPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, false);
+      const leadPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp);
+      const sleighPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp);
       const downhillAccel = Math.sin(leadPose.slope * 0.65 + sleighPose.slope * 0.35) * 190;
 
+      // El Nose Boost actua com a impuls de velocitat (no com a vol)
+      const usingNoseBoost = (state.holdingSpeedBoost || state.holdingBoost) && (state.magic > 0.2 || state.turboTimer > 0);
       let targetVx = 360 + (state.level - 1) * 24 + downhillAccel;
-      if (state.turboTimer > 0) targetVx += 210;
-      if (state.holdingBoost) targetVx += 130;
+      if (state.turboTimer > 0) targetVx += 230;
+      if (usingNoseBoost) targetVx += 220;
       if (state.holdingBrake) targetVx -= 145;
-      targetVx = Math.max(185, Math.min(720, targetVx));
-      sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 4.6);
+      targetVx = Math.max(185, Math.min(780, targetVx));
+      sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 5.2);
 
       state.worldX += sl.vx * dt;
       state.distance += (sl.vx * dt) / 13;
@@ -1393,36 +1391,34 @@
         return;
       }
 
-      const isClimbingOrFlying = state.holdingFly && (state.magic > 0.2 || state.turboTimer > 0);
-      const onSnow = sl.liftOffset <= 3 && !isClimbingOrFlying;
-
-      if (isClimbingOrFlying) {
-        sl.grounded = false;
-        sl.liftOffset = Math.min(430, sl.liftOffset + 340 * dt);
-        sl.serpentAmp = 18;
+      // Consum i recàrrega del Nose Boost segons si s'està accelerant amb Boost o lliscant per la neu
+      if (usingNoseBoost) {
         if (state.turboTimer <= 0) {
-          state.magic = Math.max(0, state.magic - 52 * dt);
+          state.magic = Math.max(0, state.magic - 48 * dt);
         }
-      } else {
-        sl.liftOffset = Math.max(2, sl.liftOffset - 155 * dt);
-        sl.serpentAmp = sl.liftOffset > 12 ? 15 : 9;
-        if (onSnow) {
-          state.magic = Math.min(state.maxMagic, state.magic + 9 * dt);
-        }
+        if (Math.random() < 0.45) addParticles(sl.x - 16, sl.y - 12, "#ff7a7a", 1, 90);
+      } else if (sl.grounded) {
+        state.magic = Math.min(state.maxMagic, state.magic + 10 * dt);
       }
 
+      // L'altura del conjunt segueix la corba i el relleu sense bloquejar-se quan s'acaba el Boost
+      let rampLift = 0;
       for (const ramp of state.ramps) {
         const rx = ramp.worldX - state.worldX;
         const headX = sl.x + leadOffset;
         if (headX > rx && headX < rx + ramp.w) {
-          sl.liftOffset = Math.min(380, sl.liftOffset + 300 * dt);
+          rampLift = 85;
           state.magic = Math.min(state.maxMagic, state.magic + 18 * dt);
-          if (Math.random() < 0.5) addParticles(sl.x + 20, sl.y - sl.liftOffset, "#ffd97d", 1, 85);
+          if (Math.random() < 0.5) addParticles(sl.x + 20, sl.y - 30, "#ffd97d", 1, 85);
         }
       }
 
-      const curPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, isClimbingOrFlying);
-      sl.grounded = sl.liftOffset <= 3;
+      const desiredLift = 185 + rampLift;
+      sl.liftOffset += (desiredLift - sl.liftOffset) * Math.min(1, dt * 6.5);
+      sl.serpentAmp = 24;
+
+      const curPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp);
+      sl.grounded = sl.liftOffset <= 12;
       sl.y = curPose.y;
       sl.angle = curPose.angle + (sl.grounded && state.holdingBrake ? -0.06 : 0);
 
@@ -1432,17 +1428,17 @@
         addParticles(sl.x - 20, curPose.gy, "#c7daf7", 1, 35);
       }
 
-      sl.phase += dt * (sl.grounded ? 14 : 11);
+      sl.phase += dt * (usingNoseBoost ? 19 : 13);
       pushTrail(dt);
 
-      const guidePose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, isClimbingOrFlying);
+      const guidePose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp);
       for (const st of state.stars) {
         if (st.collected) continue;
         st.rot += dt * 1.8;
         const sx = st.worldX - state.worldX;
         const dx = sx - guidePose.x;
         const dy = st.y - (guidePose.y - 24);
-        if (dx * dx + dy * dy < 54 * 54) {
+        if (dx * dx + dy * dy < 64 * 64) {
           st.collected = true;
           state.levelStarsCount += 1;
           state.totalStarsCount += 1;
@@ -1454,7 +1450,7 @@
             AudioEngine.star(true);
             addParticles(sx, st.y, "#ff7a7a", 18, 160);
           } else {
-            state.magic = Math.min(state.maxMagic, state.magic + 28);
+            state.magic = Math.min(state.maxMagic, state.magic + 30);
             addCombo(0.75);
             AudioEngine.star(false);
             addParticles(sx, st.y, "#ffd875", 10, 120);
@@ -1462,7 +1458,6 @@
         }
       }
 
-      // Col·lisió amb globus al Nivell 1 (comprovant el ren guia i el trineu)
       const nowSec = performance.now() * 0.002;
       for (const bl of state.balloons) {
         if (bl.hit) continue;
@@ -1599,14 +1594,14 @@
       state.birds = state.birds.filter((o) => o.worldX - state.worldX > -160);
 
       updateParticles(dt);
-      AudioEngine.wind(sl.vx / 600, !sl.grounded);
+      AudioEngine.wind(sl.vx / 600, usingNoseBoost);
       updateHud();
     }
 
     function pushTrail(dt) {
       const sl = state.sleigh;
       const leadOffset = TRAIN_OFFSETS[TRAIN_OFFSETS.length - 1];
-      const gPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, false);
+      const gPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp);
       const leadX = gPose.x + 20 * Math.cos(gPose.angle);
       const leadY = gPose.y - 22 + 20 * Math.sin(gPose.angle);
 
@@ -1640,7 +1635,7 @@
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_globus_v11_best", String(state.best));
+        localStorage.setItem("vol_nadal_speedboost_v12_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1863,7 +1858,6 @@
         drawSnowRock(rx, ry, rk.r);
       }
 
-      // Globus del Nivell 1 al cel
       const nowSec = performance.now() * 0.002;
       for (const bl of state.balloons) {
         if (bl.hit) continue;
@@ -1891,9 +1885,8 @@
         ctx.fill();
       }
 
-      const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
       const poses = TRAIN_OFFSETS.map((off) =>
-        sampleSerpentPoseAt(off, state.sleigh.liftOffset, state.sleigh.serpentAmp, canFly)
+        sampleSerpentPoseAt(off, state.sleigh.liftOffset, state.sleigh.serpentAmp)
       );
 
       drawSyncedReins(poses);
@@ -1923,7 +1916,6 @@
       ctx.save();
       ctx.translate(x, y);
 
-      // Cordes de la cistella
       ctx.strokeStyle = "rgba(220, 232, 255, 0.75)";
       ctx.lineWidth = 1.3;
       ctx.beginPath();
@@ -1933,7 +1925,6 @@
       ctx.lineTo(r * 0.24, r * 1.32);
       ctx.stroke();
 
-      // Cistella
       ctx.fillStyle = "#5c3a21";
       ctx.strokeStyle = "#d9b38c";
       ctx.lineWidth = 1.2;
@@ -1942,7 +1933,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Globus aerostàtic
       ctx.fillStyle = palette.body;
       ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
       ctx.lineWidth = 1.6;
@@ -1954,7 +1944,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Franja central de contrast
       ctx.fillStyle = palette.stripe;
       ctx.beginPath();
       ctx.ellipse(0, -r * 0.05, r * 0.45, r * 0.92, 0, 0, Math.PI * 2);
@@ -2526,19 +2515,19 @@
       requestAnimationFrame(loop);
     }
 
-    function setFly(active) {
+    function setSpeedBoost(active) {
       if (state.mode !== "playing") {
-        state.holdingFly = false;
+        state.holdingSpeedBoost = false;
         return;
       }
-      state.holdingFly = active;
+      state.holdingSpeedBoost = active;
       if (active) AudioEngine.init();
     }
 
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
         e.preventDefault();
-        setFly(true);
+        setSpeedBoost(true);
       } else if (e.code === "ArrowRight" || e.code === "KeyD") {
         state.holdingBoost = true;
       } else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowDown" || e.code === "KeyS") {
@@ -2550,7 +2539,7 @@
 
     window.addEventListener("keyup", (e) => {
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
-        setFly(false);
+        setSpeedBoost(false);
       } else if (e.code === "ArrowRight" || e.code === "KeyD") {
         state.holdingBoost = false;
       } else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowDown" || e.code === "KeyS") {
@@ -2561,10 +2550,10 @@
     canvas.addEventListener("pointerdown", (e) => {
       if (state.mode === "playing") {
         e.preventDefault();
-        setFly(true);
+        setSpeedBoost(true);
       }
     });
-    window.addEventListener("pointerup", () => setFly(false));
+    window.addEventListener("pointerup", () => setSpeedBoost(false));
 
     function bindHoldButton(el, prop) {
       const on = (e) => {
