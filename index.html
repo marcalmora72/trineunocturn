@@ -416,8 +416,8 @@
       <div class="card">
         <h1>EL VOL DE NADAL</h1>
         <p>
-          El trineu i els rens es mouen units com una <b>serp sinoidal</b> sobre la mateixa corba <b>Spline</b>.
-          Al nivell 2 hauràs de saltar per sobre dels <b>boscos d'avets</b> i aprofitar les estrelles de puntes amb <b>Turbo</b>.
+          El <b>NOSE BOOST</b> es gasta més ràpid: aprofita les estrelles de puntes amb <b>Turbo</b>!
+          Cada nivell té el seu propi estil (<b>cases</b>, <b>cabanes</b> amb avets, <b>edificis</b> i <b>tendes</b>) ben espaiats.
         </p>
         <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
       </div>
@@ -484,16 +484,80 @@
     const endGifts = document.getElementById("end-gifts");
     const endBest = document.getElementById("end-best");
 
+    // Cada nivell té un estil d'estructura propi: 'cases', 'cabanes', 'edificis' i 'tendes'
     const LEVELS = [
-      { name: "VALL NEVADA", targetMeters: 800, skyTop: "#132247", skyMid: "#293e70", skyBot: "#686c99", ridge1: "#455a8a", ridge2: "#2e416e", snowFront: "#425885", snowTop: "#9fb5db" },
-      { name: "BOSC D'AVETS", targetMeters: 1100, skyTop: "#0e1c3b", skyMid: "#1e3763", skyBot: "#4e638f", ridge1: "#344e7a", ridge2: "#223659", snowFront: "#354b75", snowTop: "#93abd4" },
-      { name: "AURORES BOREALS", targetMeters: 1450, skyTop: "#0c1b36", skyMid: "#1c3c63", skyBot: "#446b8c", ridge1: "#2f5378", ridge2: "#1f3a59", snowFront: "#324d73", snowTop: "#a4c2e3" },
-      { name: "POL NORD", targetMeters: 1850, skyTop: "#112142", skyMid: "#274373", skyBot: "#63729e", ridge1: "#425b8a", ridge2: "#2b3f69", snowFront: "#3f5785", snowTop: "#aec4e8" }
+      {
+        name: "VALL NEVADA",
+        structureStyle: "cases",
+        targetMeters: 800,
+        skyTop: "#11224a",
+        skyMid: "#29437a",
+        skyBot: "#6d74a6",
+        ridge1: "#476096",
+        ridge2: "#2e4473",
+        snowFront: "#415b8c",
+        snowTop: "#a4bce3",
+        moonColor: "#e6eefc",
+        aurora: null,
+        mistAlpha: 0.20,
+        ridgeAmp1: 58,
+        ridgeAmp2: 44
+      },
+      {
+        name: "BOSC D'AVETS",
+        structureStyle: "cabanes",
+        targetMeters: 1100,
+        skyTop: "#071d2c",
+        skyMid: "#113d52",
+        skyBot: "#2d6978",
+        ridge1: "#184757",
+        ridge2: "#0e313d",
+        snowFront: "#1c4957",
+        snowTop: "#7bb5bf",
+        moonColor: "#c8ecee",
+        aurora: null,
+        mistAlpha: 0.34,
+        ridgeAmp1: 72,
+        ridgeAmp2: 56
+      },
+      {
+        name: "AURORES BOREALS",
+        structureStyle: "edificis",
+        targetMeters: 1450,
+        skyTop: "#08142b",
+        skyMid: "#122d4f",
+        skyBot: "#295875",
+        ridge1: "#1d4461",
+        ridge2: "#122c42",
+        snowFront: "#214e69",
+        snowTop: "#8ad8cf",
+        moonColor: "#d9f7f0",
+        aurora: { primary: "rgba(72, 245, 190, 0.28)", secondary: "rgba(218, 92, 210, 0.20)" },
+        mistAlpha: 0.22,
+        ridgeAmp1: 64,
+        ridgeAmp2: 48
+      },
+      {
+        name: "POL NORD",
+        structureStyle: "tendes",
+        targetMeters: 1850,
+        skyTop: "#1b1138",
+        skyMid: "#3c1e66",
+        skyBot: "#854a8f",
+        ridge1: "#58347a",
+        ridge2: "#381e54",
+        snowFront: "#4b2e6e",
+        snowTop: "#c8b3eb",
+        moonColor: "#f3e8ff",
+        aurora: { primary: "rgba(140, 225, 255, 0.22)", secondary: "rgba(255, 120, 185, 0.22)" },
+        mistAlpha: 0.18,
+        ridgeAmp1: 82,
+        ridgeAmp2: 60
+      }
     ];
 
-    // Prioritza ./assets/ (estructura del repositori trineunocturn) i permet selecció manual de fitxers
     const SpriteAssets = (() => {
-      const CACHE_VER = "v3";
+      const CACHE_VER = "v5";
       const slots = {
         "trineu.png": { img: new Image(), ready: false },
         "rens_1.png": { img: new Image(), ready: false },
@@ -696,7 +760,7 @@
       gifts: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_assets_v3_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_estils_v5_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
@@ -722,7 +786,7 @@
       rocks: [],
       pineTrees: [],
       ramps: [],
-      houses: [],
+      structures: [],
       bridges: [],
       fences: [],
       birds: [],
@@ -842,94 +906,125 @@
       state.rocks = [];
       state.pineTrees = [];
       state.ramps = [];
-      state.houses = [];
+      state.structures = [];
       state.bridges = [];
       state.fences = [];
       state.birds = [];
       state.trail = [];
       state.particles = [];
 
-      for (let x = 520; x < 4200; x += 420) {
-        spawnSection(x);
+      let cursorX = 560;
+      while (cursorX < 4200) {
+        const gap = spawnSection(cursorX);
+        cursorX += gap;
       }
       updateHud();
     }
 
+    // Genera un estil propi per nivell i retorna la separació fins a la següent secció (evitant fileres contínues)
     function spawnSection(x) {
-      const isLevel2 = state.level === 2;
+      const cfg = currentLevelCfg();
+      const style = cfg.structureStyle;
       const roll = Math.random();
 
-      if (isLevel2) {
-        if (roll < 0.08) {
-          state.houses.push({
+      if (style === "cases") {
+        if (roll < 0.36) {
+          const cluster = Math.random() < 0.45 ? 2 : 1;
+          for (let k = 0; k < cluster; k++) {
+            state.structures.push({
+              kind: "cases",
+              worldX: x + k * 145,
+              w: 108,
+              h: 72,
+              delivered: false,
+              smokeSeed: Math.random() * 10
+            });
+          }
+        } else if (roll < 0.56) {
+          state.rocks.push({ worldX: x, r: 18 + Math.random() * 8 });
+        } else if (roll < 0.74) {
+          state.ramps.push({ worldX: x, w: 92, h: 26 });
+        } else if (roll < 0.88) {
+          state.bridges.push({ worldX: x, w: 132 });
+        } else {
+          state.fences.push({ worldX: x, w: 74 });
+        }
+      } else if (style === "cabanes") {
+        // Nivell 2: boscos d'avets per saltar i cabanes ocasionals (mai enganxades)
+        if (roll < 0.14) {
+          state.structures.push({
+            kind: "cabanes",
             worldX: x,
-            w: 112,
-            h: 74,
+            w: 96,
+            h: 58,
             delivered: false,
             smokeSeed: Math.random() * 10
           });
-        } else if (roll < 0.68) {
-          const clusterCount = 2 + Math.floor(Math.random() * 2);
-          for (let t = 0; t < clusterCount; t++) {
+        } else if (roll < 0.70) {
+          const treesInGroup = 2 + Math.floor(Math.random() * 2);
+          for (let t = 0; t < treesInGroup; t++) {
             state.pineTrees.push({
-              worldX: x + t * 30,
+              worldX: x + t * 34,
               h: 34 + Math.random() * 16,
               w: 22 + Math.random() * 8,
               hit: false
             });
           }
-        } else if (roll < 0.84) {
-          state.ramps.push({
-            worldX: x,
-            w: 92,
-            h: 26
-          });
+        } else if (roll < 0.86) {
+          state.ramps.push({ worldX: x, w: 92, h: 26 });
         } else {
-          state.fences.push({
-            worldX: x,
-            w: 74
-          });
+          state.fences.push({ worldX: x, w: 74 });
+        }
+      } else if (style === "edificis") {
+        if (roll < 0.36) {
+          const cluster = Math.random() < 0.4 ? 2 : 1;
+          for (let k = 0; k < cluster; k++) {
+            state.structures.push({
+              kind: "edificis",
+              worldX: x + k * 155,
+              w: 84,
+              h: 102 + (k % 2) * 24,
+              delivered: false,
+              smokeSeed: Math.random() * 10
+            });
+          }
+        } else if (roll < 0.56) {
+          state.rocks.push({ worldX: x, r: 20 + Math.random() * 7 });
+        } else if (roll < 0.76) {
+          state.ramps.push({ worldX: x, w: 96, h: 28 });
+        } else {
+          state.fences.push({ worldX: x, w: 74 });
         }
       } else {
-        if (roll < 0.25) {
-          state.houses.push({
-            worldX: x,
-            w: 112,
-            h: 74,
-            delivered: false,
-            smokeSeed: Math.random() * 10
-          });
-        } else if (roll < 0.44) {
-          state.rocks.push({
-            worldX: x,
-            r: 18 + Math.random() * 8
-          });
-        } else if (roll < 0.62) {
-          state.ramps.push({
-            worldX: x,
-            w: 92,
-            h: 26
-          });
-        } else if (roll < 0.80) {
-          state.bridges.push({
-            worldX: x,
-            w: 135
-          });
+        // 'tendes' al nivell 4
+        if (roll < 0.36) {
+          const cluster = Math.random() < 0.45 ? 2 : 1;
+          for (let k = 0; k < cluster; k++) {
+            state.structures.push({
+              kind: "tendes",
+              worldX: x + k * 140,
+              w: 88,
+              h: 54,
+              delivered: false,
+              smokeSeed: Math.random() * 10
+            });
+          }
+        } else if (roll < 0.58) {
+          state.rocks.push({ worldX: x, r: 19 + Math.random() * 8 });
+        } else if (roll < 0.78) {
+          state.ramps.push({ worldX: x, w: 92, h: 26 });
         } else {
-          state.fences.push({
-            worldX: x,
-            w: 74
-          });
+          state.fences.push({ worldX: x, w: 74 });
         }
       }
 
       if (Math.random() < 0.86) {
         const count = 3 + Math.floor(Math.random() * 2);
-        const baseStarY = state.h * (0.40 + Math.random() * 0.22);
+        const baseStarY = state.h * (0.38 + Math.random() * 0.24);
         for (let i = 0; i < count; i++) {
-          const isTurbo = i === count - 1 && Math.random() < 0.45;
+          const isTurbo = i === count - 1 && Math.random() < 0.48;
           state.stars.push({
-            worldX: x + 90 + i * 42,
+            worldX: x + 85 + i * 42,
             y: baseStarY + Math.sin(i * 1.1) * 14,
             turbo: isTurbo,
             collected: false,
@@ -938,10 +1033,10 @@
         }
       }
 
-      if (Math.random() < 0.35) {
+      if (Math.random() < 0.32) {
         const flockCount = 4 + Math.floor(Math.random() * 4);
         const bx = x + 220;
-        const by = state.h * (0.52 + Math.random() * 0.14);
+        const by = state.h * (0.50 + Math.random() * 0.14);
         for (let b = 0; b < flockCount; b++) {
           state.birds.push({
             worldX: bx + b * 24 + Math.random() * 14,
@@ -950,6 +1045,9 @@
           });
         }
       }
+
+      // Separació àmplia perquè mai quedin estructures enganxades de forma contínua
+      return 540 + Math.random() * 220;
     }
 
     function addParticles(x, y, color, count, speed = 115) {
@@ -1038,18 +1136,19 @@
         addParticles(sl.x + 50, sl.y - 30, "#ffe082", 18, 160);
       }
 
+      // El Nose Boost es gasta més ràpid en volar i es recarrega més lentament
       const canFly = state.holdingFly && (state.magic > 0.5 || state.turboTimer > 0);
       if (canFly) {
         sl.grounded = false;
         sl.liftOffset = Math.min(430, sl.liftOffset + 320 * dt);
         sl.serpentAmp = 18;
         if (state.turboTimer <= 0) {
-          state.magic = Math.max(0, state.magic - 16 * dt);
+          state.magic = Math.max(0, state.magic - 34 * dt);
         }
       } else {
-        sl.liftOffset = Math.max(2, sl.liftOffset - 135 * dt);
+        sl.liftOffset = Math.max(2, sl.liftOffset - 145 * dt);
         sl.serpentAmp = sl.liftOffset > 12 ? 15 : 9;
-        state.magic = Math.min(state.maxMagic, state.magic + 10 * dt);
+        state.magic = Math.min(state.maxMagic, state.magic + 5.5 * dt);
       }
 
       for (const ramp of state.ramps) {
@@ -1057,7 +1156,7 @@
         const headX = sl.x + leadOffset;
         if (headX > rx && headX < rx + ramp.w) {
           sl.liftOffset = Math.min(380, sl.liftOffset + 300 * dt);
-          state.magic = Math.min(state.maxMagic, state.magic + 22 * dt);
+          state.magic = Math.min(state.maxMagic, state.magic + 18 * dt);
           if (Math.random() < 0.5) addParticles(sl.x + 20, sl.y - sl.liftOffset, "#ffd97d", 1, 85);
         }
       }
@@ -1100,16 +1199,16 @@
         }
       }
 
-      for (const h of state.houses) {
-        const hx = h.worldX - state.worldX;
-        const hg = groundYAt(h.worldX + h.w * 0.5);
-        if (!h.delivered && Math.abs(sl.x - (hx + h.w * 0.5)) < 68 && Math.abs(curPose.gy - hg) < 62) {
-          h.delivered = true;
+      for (const st of state.structures) {
+        const sx = st.worldX - state.worldX;
+        const sg = groundYAt(st.worldX + st.w * 0.5);
+        if (!st.delivered && Math.abs(sl.x - (sx + st.w * 0.5)) < 68 && Math.abs(curPose.gy - sg) < 64) {
+          st.delivered = true;
           state.gifts += 1 * state.multiplier;
           state.timeLeft = Math.min(99, state.timeLeft + 4);
           addCombo(0.5);
           AudioEngine.gift();
-          addParticles(hx + h.w * 0.5, hg - 28, "#ff6b6b", 12, 130);
+          addParticles(sx + st.w * 0.5, sg - 28, "#ff6b6b", 12, 130);
         }
       }
 
@@ -1151,7 +1250,7 @@
       ensureSplineNodes(state.worldX + state.w + 900);
 
       const maxX = Math.max(
-        state.houses.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.structures.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.rocks.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.pineTrees.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.ramps.reduce((m, o) => Math.max(m, o.worldX), 0),
@@ -1159,14 +1258,14 @@
         state.fences.reduce((m, o) => Math.max(m, o.worldX), 0)
       );
       if (maxX < state.worldX + state.w + 900) {
-        spawnSection(maxX + 420 + Math.random() * 160);
+        spawnSection(maxX + 540 + Math.random() * 200);
       }
 
       state.stars = state.stars.filter((o) => !o.collected && o.worldX - state.worldX > -140);
       state.rocks = state.rocks.filter((o) => o.worldX - state.worldX > -140);
       state.pineTrees = state.pineTrees.filter((o) => o.worldX - state.worldX > -140);
       state.ramps = state.ramps.filter((o) => o.worldX - state.worldX > -180);
-      state.houses = state.houses.filter((o) => o.worldX - state.worldX > -240);
+      state.structures = state.structures.filter((o) => o.worldX - state.worldX > -260);
       state.bridges = state.bridges.filter((o) => o.worldX - state.worldX > -240);
       state.fences = state.fences.filter((o) => o.worldX - state.worldX > -180);
       state.birds = state.birds.filter((o) => o.worldX - state.worldX > -160);
@@ -1213,7 +1312,7 @@
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_assets_v3_best", String(state.best));
+        localStorage.setItem("vol_nadal_estils_v5_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1229,12 +1328,42 @@
       hudDistance.textContent = Math.floor(state.distance).toLocaleString("ca-ES");
       hudGifts.textContent = String(state.gifts);
       const turboTag = state.turboTimer > 0 ? " · TURBO ACTIU" : "";
-      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}`;
+      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} (${cfg.structureStyle.toUpperCase()}) · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}`;
       lapBarFill.style.width = `${pct}%`;
       noseFill.style.width = `${Math.max(0, Math.min(100, (state.magic / state.maxMagic) * 100))}%`;
       hudMult.textContent = `x${state.multiplier}`;
       const offset = 163.36 * (1 - Math.min(1, state.comboFill));
       multArc.style.strokeDashoffset = String(offset);
+    }
+
+    function drawAuroraBands(cfg, w, h) {
+      if (!cfg.aurora) return;
+      const t = performance.now() * 0.0007;
+      ctx.save();
+
+      const drawRibbon = (color, yBase, amp, freq, shift) => {
+        const grad = ctx.createLinearGradient(0, yBase - amp, 0, yBase + amp * 1.4);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(0.5, color);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        for (let x = 0; x <= w + 30; x += 30) {
+          const y = yBase + Math.sin(x * freq + t + shift) * amp + Math.cos(x * freq * 0.5 - t * 0.7) * (amp * 0.45);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let x = w + 30; x >= 0; x -= 30) {
+          const y = yBase + 68 + Math.sin(x * freq + t + shift + 0.8) * (amp * 0.8);
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      drawRibbon(cfg.aurora.primary, h * 0.20, 26, 0.0045, 0);
+      drawRibbon(cfg.aurora.secondary, h * 0.27, 22, 0.0055, 2.1);
+      ctx.restore();
     }
 
     function draw() {
@@ -1249,46 +1378,48 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-      for (let i = 0; i < 28; i++) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
+      for (let i = 0; i < 34; i++) {
         const sx = ((i * 197) % 1000) / 1000 * w;
         const sy = ((i * 89) % 450) / 1000 * h;
-        ctx.fillRect(sx, sy, 1.6, 1.6);
+        ctx.fillRect(sx, sy, 1.7, 1.7);
       }
 
-      const moonX = w * 0.66;
-      const moonY = h * 0.52;
-      const moonR = Math.min(w, h) * 0.115;
+      drawAuroraBands(cfg, w, h);
 
-      const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.7, moonX, moonY, moonR * 2.3);
-      moonHalo.addColorStop(0, "rgba(225, 238, 255, 0.34)");
-      moonHalo.addColorStop(1, "rgba(225, 238, 255, 0)");
+      const moonX = w * 0.66;
+      const moonY = h * 0.50;
+      const moonR = Math.min(w, h) * 0.12;
+
+      const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.7, moonX, moonY, moonR * 2.4);
+      moonHalo.addColorStop(0, "rgba(225, 240, 255, 0.36)");
+      moonHalo.addColorStop(1, "rgba(225, 240, 255, 0)");
       ctx.fillStyle = moonHalo;
       ctx.beginPath();
-      ctx.arc(moonX, moonY, moonR * 2.3, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, moonR * 2.4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#dbe7fa";
+      ctx.fillStyle = cfg.moonColor;
       ctx.beginPath();
       ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "rgba(155, 178, 214, 0.32)";
+      ctx.fillStyle = "rgba(120, 145, 190, 0.28)";
       ctx.beginPath();
       ctx.arc(moonX - moonR * 0.28, moonY - moonR * 0.18, moonR * 0.24, 0, Math.PI * 2);
       ctx.arc(moonX + moonR * 0.22, moonY + moonR * 0.25, moonR * 0.18, 0, Math.PI * 2);
       ctx.arc(moonX + moonR * 0.12, moonY - moonR * 0.32, moonR * 0.12, 0, Math.PI * 2);
       ctx.fill();
 
-      drawRidgeWithTrees(state.worldX * 0.14, h * 0.56, 56, cfg.ridge1, 14);
-      drawRidgeWithTrees(state.worldX * 0.28, h * 0.65, 44, cfg.ridge2, 18);
+      drawRidgeWithTrees(state.worldX * 0.14, h * 0.55, cfg.ridgeAmp1, cfg.ridge1, state.level === 2 ? 19 : 14);
+      drawRidgeWithTrees(state.worldX * 0.28, h * 0.64, cfg.ridgeAmp2, cfg.ridge2, state.level === 2 ? 24 : 18);
 
-      const mist = ctx.createLinearGradient(0, h * 0.54, 0, h * 0.75);
-      mist.addColorStop(0, "rgba(175, 196, 230, 0)");
-      mist.addColorStop(0.5, "rgba(175, 196, 230, 0.22)");
-      mist.addColorStop(1, "rgba(175, 196, 230, 0)");
+      const mist = ctx.createLinearGradient(0, h * 0.53, 0, h * 0.75);
+      mist.addColorStop(0, "rgba(180, 205, 235, 0)");
+      mist.addColorStop(0.5, `rgba(180, 205, 235, ${cfg.mistAlpha})`);
+      mist.addColorStop(1, "rgba(180, 205, 235, 0)");
       ctx.fillStyle = mist;
-      ctx.fillRect(0, h * 0.54, w, h * 0.22);
+      ctx.fillRect(0, h * 0.53, w, h * 0.22);
 
       for (const b of state.birds) {
         const bx = b.worldX - state.worldX;
@@ -1303,11 +1434,11 @@
         ctx.stroke();
       }
 
-      for (const house of state.houses) {
-        const hx = house.worldX - state.worldX;
-        if (hx < -160 || hx > w + 160) continue;
-        const hy = groundYAt(house.worldX + house.w * 0.5);
-        drawPosterHouse(hx, hy, house.w, house.h, house.delivered, house.smokeSeed);
+      for (const st of state.structures) {
+        const sx = st.worldX - state.worldX;
+        if (sx < -220 || sx > w + 220) continue;
+        const sy = groundYAt(st.worldX + st.w * 0.5);
+        drawStyledStructure(st, sx, sy);
       }
 
       for (const br of state.bridges) {
@@ -1338,7 +1469,7 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(232, 243, 255, 0.58)";
+      ctx.strokeStyle = "rgba(232, 243, 255, 0.62)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let x = 0; x <= w + 16; x += 16) {
@@ -1420,6 +1551,108 @@
         ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    function drawStyledStructure(st, x, groundY) {
+      ctx.save();
+      const winColor = st.delivered ? "#7ce0a5" : "#ffd27d";
+
+      if (st.kind === "cases") {
+        ctx.fillStyle = "#19294a";
+        ctx.fillRect(x, groundY - st.h + 22, st.w, st.h - 18);
+
+        const chimX = x + st.w * 0.72;
+        const chimY = groundY - st.h - 4;
+        ctx.fillStyle = "#14223d";
+        ctx.fillRect(chimX, chimY, 12, 22);
+
+        const t = performance.now() * 0.001 + st.smokeSeed;
+        ctx.fillStyle = "rgba(215, 229, 252, 0.22)";
+        for (let i = 0; i < 3; i++) {
+          const sy = chimY - 10 - ((t * 18 + i * 14) % 42);
+          const sx = chimX + 6 + Math.sin(t * 2 + i) * 6;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5 + i * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#9bb3db";
+        ctx.beginPath();
+        ctx.moveTo(x - 10, groundY - st.h + 26);
+        ctx.lineTo(x + st.w * 0.5, groundY - st.h - 14);
+        ctx.lineTo(x + st.w + 10, groundY - st.h + 26);
+        ctx.lineTo(x + st.w + 4, groundY - st.h + 33);
+        ctx.lineTo(x + st.w * 0.5, groundY - st.h - 4);
+        ctx.lineTo(x - 4, groundY - st.h + 33);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = winColor;
+        ctx.fillRect(x + 18, groundY - st.h + 34, 15, 15);
+        ctx.fillRect(x + st.w - 34, groundY - st.h + 34, 15, 15);
+      } else if (st.kind === "cabanes") {
+        // Cabana rústica de troncs amb teulada nevada
+        ctx.fillStyle = "#2b1d18";
+        ctx.fillRect(x, groundY - st.h + 18, st.w, st.h - 14);
+
+        ctx.strokeStyle = "#463128";
+        ctx.lineWidth = 2;
+        for (let ly = groundY - st.h + 24; ly < groundY - 2; ly += 8) {
+          ctx.beginPath();
+          ctx.moveTo(x + 2, ly);
+          ctx.lineTo(x + st.w - 2, ly);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#9ec4cf";
+        ctx.beginPath();
+        ctx.moveTo(x - 8, groundY - st.h + 20);
+        ctx.lineTo(x + st.w * 0.5, groundY - st.h - 8);
+        ctx.lineTo(x + st.w + 8, groundY - st.h + 20);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = winColor;
+        ctx.fillRect(x + st.w * 0.5 - 8, groundY - st.h + 28, 16, 14);
+      } else if (st.kind === "edificis") {
+        // Edifici alt amb finestres en graella i vora nevada
+        ctx.fillStyle = "#132942";
+        ctx.fillRect(x, groundY - st.h, st.w, st.h + 4);
+
+        ctx.fillStyle = "#b5e0dc";
+        ctx.fillRect(x - 3, groundY - st.h - 4, st.w + 6, 6);
+
+        ctx.fillStyle = winColor;
+        for (let wy = groundY - st.h + 12; wy < groundY - 18; wy += 18) {
+          for (let wx = x + 12; wx < x + st.w - 18; wx += 22) {
+            ctx.fillRect(wx, wy, 10, 11);
+          }
+        }
+      } else {
+        // 'tendes' polars còniques/cúpula
+        ctx.fillStyle = "#2d1b4a";
+        ctx.beginPath();
+        ctx.moveTo(x, groundY + 2);
+        ctx.lineTo(x + st.w * 0.5, groundY - st.h);
+        ctx.lineTo(x + st.w, groundY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#d9c7f5";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x, groundY + 1);
+        ctx.lineTo(x + st.w * 0.5, groundY - st.h);
+        ctx.lineTo(x + st.w, groundY + 1);
+        ctx.stroke();
+
+        ctx.fillStyle = winColor;
+        ctx.beginPath();
+        ctx.arc(x + st.w * 0.5, groundY - 12, 8, Math.PI, 0);
+        ctx.fill();
+      }
+
+      ctx.restore();
     }
 
     function drawObstaclePineTree(x, y, w, h, hit) {
@@ -1657,43 +1890,6 @@
         ctx.closePath();
         ctx.fill();
       }
-    }
-
-    function drawPosterHouse(x, groundY, w, h, delivered, seed) {
-      ctx.save();
-      ctx.fillStyle = "#19294a";
-      ctx.fillRect(x, groundY - h + 22, w, h - 18);
-
-      const chimX = x + w * 0.72;
-      const chimY = groundY - h - 4;
-      ctx.fillStyle = "#14223d";
-      ctx.fillRect(chimX, chimY, 12, 22);
-
-      const t = performance.now() * 0.001 + seed;
-      ctx.fillStyle = "rgba(215, 229, 252, 0.22)";
-      for (let i = 0; i < 3; i++) {
-        const sy = chimY - 10 - ((t * 18 + i * 14) % 42);
-        const sx = chimX + 6 + Math.sin(t * 2 + i) * 6;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 5 + i * 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = "#9bb3db";
-      ctx.beginPath();
-      ctx.moveTo(x - 10, groundY - h + 26);
-      ctx.lineTo(x + w * 0.5, groundY - h - 14);
-      ctx.lineTo(x + w + 10, groundY - h + 26);
-      ctx.lineTo(x + w + 4, groundY - h + 33);
-      ctx.lineTo(x + w * 0.5, groundY - h - 4);
-      ctx.lineTo(x - 4, groundY - h + 33);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = delivered ? "#7ce0a5" : "#ffd27d";
-      ctx.fillRect(x + 18, groundY - h + 34, 15, 15);
-      ctx.fillRect(x + w - 34, groundY - h + 34, 15, 15);
-      ctx.restore();
     }
 
     function drawWoodenBridge(x, y, w) {
