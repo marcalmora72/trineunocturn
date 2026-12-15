@@ -82,6 +82,12 @@
       text-shadow: 0 0 16px rgba(255, 214, 102, 0.85), 0 2px 10px rgba(7, 14, 32, 0.65);
     }
 
+    .gift-line.loss {
+      transform: scale(1.22);
+      color: #ff7a7a;
+      text-shadow: 0 0 16px rgba(255, 90, 90, 0.9), 0 2px 10px rgba(7, 14, 32, 0.65);
+    }
+
     .gift-icon {
       width: 20px;
       height: 20px;
@@ -126,16 +132,45 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       pointer-events: none;
       z-index: 10;
+    }
+
+    .nose-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       transition: transform 0.2s cubic-bezier(0.22, 1.45, 0.36, 1), filter 0.2s ease;
     }
 
-    .hud-top-center.boost-hit {
-      transform: translateX(-50%) scale(1.14);
+    .nose-row.boost-hit {
+      transform: scale(1.14);
       filter: drop-shadow(0 0 18px rgba(255, 110, 110, 0.95));
+    }
+
+    #next-level-banner {
+      opacity: 0;
+      transform: translateY(-4px);
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(14, 26, 54, 0.38);
+      border: 1px solid rgba(255, 232, 163, 0.34);
+      color: rgba(255, 246, 214, 0.86);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    #next-level-banner.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .rudolph-hud-svg {
@@ -157,7 +192,7 @@
       backdrop-filter: blur(4px);
     }
 
-    .hud-top-center.boost-hit .nose-capsule {
+    .nose-row.boost-hit .nose-capsule {
       border-color: #ffe082;
       box-shadow: 0 0 28px rgba(255, 224, 130, 0.85), inset 0 0 12px rgba(255, 120, 120, 0.5);
     }
@@ -441,20 +476,23 @@
       </div>
     </div>
 
-    <div class="hud-top-center" id="nose-hud-box">
-      <svg class="rudolph-hud-svg" viewBox="0 0 42 34" aria-hidden="true">
-        <path d="M10 27 L14 18 L24 15 L30 10 L35 12 L32 16 L27 18 L25 27 L22 27 L21 20 L16 20 L14 27 L11 27 Z" fill="#e64545"/>
-        <path d="M26 11 L24 4 M24 7 L21 6 M28 10 L31 4 M30 7 L33 6" stroke="#ff6b6b" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="35.5" cy="12.2" r="2.6" fill="#ff9e9e"/>
-      </svg>
-      <div class="nose-capsule">
-        <div id="nose-fill"></div>
-        <div class="nose-text">NOSE BOOST</div>
+    <div class="hud-top-center">
+      <div class="nose-row" id="nose-hud-box">
+        <svg class="rudolph-hud-svg" viewBox="0 0 42 34" aria-hidden="true">
+          <path d="M10 27 L14 18 L24 15 L30 10 L35 12 L32 16 L27 18 L25 27 L22 27 L21 20 L16 20 L14 27 L11 27 Z" fill="#e64545"/>
+          <path d="M26 11 L24 4 M24 7 L21 6 M28 10 L31 4 M30 7 L33 6" stroke="#ff6b6b" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="35.5" cy="12.2" r="2.6" fill="#ff9e9e"/>
+        </svg>
+        <div class="nose-capsule">
+          <div id="nose-fill"></div>
+          <div class="nose-text">NOSE BOOST</div>
+        </div>
       </div>
+      <div id="next-level-banner"></div>
     </div>
 
     <div class="hud-top-right">
-      <button class="hud-btn" id="btn-png" title="Carregar PNGs manualment (trineu.png, rens_1..4.png)">PNG 0/5</button>
+      <button class="hud-btn" id="btn-png" title="Carregar PNGs manualment (trineu.png, rens_1..4.png, os_polar.png)">PNG 0/5</button>
       <button class="hud-btn" id="btn-pause" title="Pausa (P)">P</button>
       <button class="hud-btn" id="btn-sound" title="So">🔊</button>
       <input type="file" id="png-picker" accept="image/png,image/webp" multiple style="display:none" />
@@ -464,8 +502,9 @@
       <svg class="corner-arc-left" viewBox="0 0 46 46" aria-hidden="true">
         <path d="M 8 18 A 22 22 0 0 0 28 38" fill="none" stroke="rgba(230,238,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
-      <button class="ctrl-pill" id="btn-brake">BAIXAR / FRENAR (↓)</button>
-      <button class="ctrl-pill" id="btn-boost">IMPULS (→)</button>
+      <button class="ctrl-pill" id="btn-brake">FRENAR (← / A)</button>
+      <button class="ctrl-pill" id="btn-dive">BAIXAR (↓ / S)</button>
+      <button class="ctrl-pill" id="btn-boost">IMPULS (→ / D)</button>
     </div>
 
     <div class="hud-bottom-right" id="mult-hud-box">
@@ -480,8 +519,8 @@
       <div class="card">
         <h1>EL VOL DE NADAL</h1>
         <p>
-          Puja amb <b>W / ↑ / Espai / Toc</b> per agafar estrelles i esquivar obstacles, i baixa amb <b>S / ↓</b> fins a la neu per repartir regals.
-          El <b>NOSE BOOST</b> (<b>→ / D / IMPULS</b>) et dóna velocitat extra!
+          Puja amb <b>W / ↑ / Espai / Toc</b>, baixa amb <b>S / ↓</b> i frena a la neu amb <b>A / ←</b> per sentir els <b>cascabells</b>.
+          Rudolph només mastega les estrelles de colors que li falten!
         </p>
         <button class="btn-main" id="btn-start">COMENÇAR EL VOL</button>
       </div>
@@ -489,23 +528,23 @@
 
     <div class="overlay" id="level-overlay">
       <div class="card">
-        <h1 id="lvl-summary-title">RESUM NIVELL 1</h1>
-        <p id="lvl-summary-sub">Aturada del repartiment. Què vols fer ara?</p>
+        <h1 id="lvl-summary-title">SAC BUIT! EL PARE NOEL JA POT DESCANSAR</h1>
+        <p id="lvl-summary-sub">Ha repartit totes les joguines que hi havia dins el sac... però no tothom estarà content!</p>
         <div class="stats-grid">
           <div class="stat-tile">
-            <span id="lbl-delivered">CASES AMB REGAL</span>
+            <span>TOTAL REGALS ENTREGATS</span>
             <strong id="lvl-delivered">0</strong>
           </div>
           <div class="stat-tile">
-            <span id="lbl-remaining">CASES PENDENTS</span>
+            <span>COSES TOTALS</span>
             <strong id="lvl-remaining">0</strong>
           </div>
           <div class="stat-tile">
-            <span id="lbl-stars">ESTRELLES ACONSEGUIDES</span>
+            <span>ESTRELLES TOTALS</span>
             <strong id="lvl-stars">0</strong>
           </div>
           <div class="stat-tile">
-            <span id="lbl-meters">METRES FETS</span>
+            <span>METRES TOTALS</span>
             <strong id="lvl-meters">0 m</strong>
           </div>
         </div>
@@ -558,6 +597,7 @@
     const lapBarFill = document.getElementById("lap-bar-fill");
     const noseHudBox = document.getElementById("nose-hud-box");
     const noseFill = document.getElementById("nose-fill");
+    const nextLevelBanner = document.getElementById("next-level-banner");
     const multHudBox = document.getElementById("mult-hud-box");
     const hudMult = document.getElementById("hud-mult");
     const multArc = document.getElementById("mult-arc");
@@ -569,10 +609,6 @@
 
     const lvlSummaryTitle = document.getElementById("lvl-summary-title");
     const lvlSummarySub = document.getElementById("lvl-summary-sub");
-    const lblDelivered = document.getElementById("lbl-delivered");
-    const lblRemaining = document.getElementById("lbl-remaining");
-    const lblStars = document.getElementById("lbl-stars");
-    const lblMeters = document.getElementById("lbl-meters");
     const lvlDelivered = document.getElementById("lvl-delivered");
     const lvlRemaining = document.getElementById("lvl-remaining");
     const lvlStars = document.getElementById("lvl-stars");
@@ -588,6 +624,7 @@
     const btnPause = document.getElementById("btn-pause");
     const btnSound = document.getElementById("btn-sound");
     const btnBrake = document.getElementById("btn-brake");
+    const btnDive = document.getElementById("btn-dive");
     const btnBoost = document.getElementById("btn-boost");
 
     const endDistance = document.getElementById("end-distance");
@@ -605,6 +642,12 @@
       8: "#ff4081"
     };
 
+    const STAR_POWERUPS = {
+      turbo: { color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.85)" },
+      magic: { color: "#ffe082", glow: "rgba(255, 224, 130, 0.85)" },
+      mult: { color: "#69f0ae", glow: "rgba(105, 240, 174, 0.85)" }
+    };
+
     const BALLOON_PALETTES = [
       { body: "#e63946", stripe: "#ffd166" },
       { body: "#2a9d8f", stripe: "#f4a261" },
@@ -612,15 +655,15 @@
       { body: "#8338ec", stripe: "#ffbe0b" }
     ];
 
-    let giftPopTimer = null;
-    function triggerGiftPop() {
-      giftCounterBox.classList.remove("pop");
+    let giftAnimTimer = null;
+    function triggerGiftFeedback(isLoss = false) {
+      giftCounterBox.classList.remove("pop", "loss");
       void giftCounterBox.offsetWidth;
-      giftCounterBox.classList.add("pop");
-      clearTimeout(giftPopTimer);
-      giftPopTimer = setTimeout(() => {
-        giftCounterBox.classList.remove("pop");
-      }, 250);
+      giftCounterBox.classList.add(isLoss ? "loss" : "pop");
+      clearTimeout(giftAnimTimer);
+      giftAnimTimer = setTimeout(() => {
+        giftCounterBox.classList.remove("pop", "loss");
+      }, 280);
     }
 
     let boostHitTimer = null;
@@ -650,14 +693,14 @@
         name: "VALL NEVADA",
         structureStyle: "cases",
         targetMeters: 800,
-        skyTop: "#11224a",
-        skyMid: "#29437a",
-        skyBot: "#6d74a6",
-        ridge1: "#476096",
-        ridge2: "#2e4473",
-        snowFront: "#415b8c",
-        snowTop: "#a4bce3",
-        moonColor: "#e6eefc",
+        skyTop: [17, 34, 74],
+        skyMid: [41, 67, 122],
+        skyBot: [109, 116, 166],
+        ridge1: [71, 96, 150],
+        ridge2: [46, 68, 115],
+        snowFront: [65, 91, 140],
+        snowTop: [164, 188, 227],
+        moonColor: [230, 238, 252],
         aurora: null,
         mistAlpha: 0.20,
         ridgeAmp1: 58,
@@ -667,14 +710,14 @@
         name: "BOSC D'AVETS",
         structureStyle: "cabanes",
         targetMeters: 1100,
-        skyTop: "#071d2c",
-        skyMid: "#113d52",
-        skyBot: "#2d6978",
-        ridge1: "#184757",
-        ridge2: "#0e313d",
-        snowFront: "#1c4957",
-        snowTop: "#7bb5bf",
-        moonColor: "#c8ecee",
+        skyTop: [7, 29, 44],
+        skyMid: [17, 61, 82],
+        skyBot: [45, 105, 120],
+        ridge1: [24, 71, 87],
+        ridge2: [14, 49, 61],
+        snowFront: [28, 73, 87],
+        snowTop: [123, 181, 191],
+        moonColor: [200, 236, 238],
         aurora: null,
         mistAlpha: 0.34,
         ridgeAmp1: 72,
@@ -684,14 +727,14 @@
         name: "AURORES BOREALS",
         structureStyle: "edificis",
         targetMeters: 1450,
-        skyTop: "#08142b",
-        skyMid: "#122d4f",
-        skyBot: "#295875",
-        ridge1: "#1d4461",
-        ridge2: "#122c42",
-        snowFront: "#214e69",
-        snowTop: "#8ad8cf",
-        moonColor: "#d9f7f0",
+        skyTop: [8, 20, 43],
+        skyMid: [18, 45, 79],
+        skyBot: [41, 88, 117],
+        ridge1: [29, 68, 97],
+        ridge2: [18, 44, 66],
+        snowFront: [33, 78, 105],
+        snowTop: [138, 216, 207],
+        moonColor: [217, 247, 240],
         aurora: { primary: "rgba(72, 245, 190, 0.28)", secondary: "rgba(218, 92, 210, 0.20)" },
         mistAlpha: 0.22,
         ridgeAmp1: 64,
@@ -701,14 +744,14 @@
         name: "POL NORD",
         structureStyle: "tendes",
         targetMeters: 1850,
-        skyTop: "#1b1138",
-        skyMid: "#3c1e66",
-        skyBot: "#854a8f",
-        ridge1: "#58347a",
-        ridge2: "#381e54",
-        snowFront: "#4b2e6e",
-        snowTop: "#c8b3eb",
-        moonColor: "#f3e8ff",
+        skyTop: [27, 17, 56],
+        skyMid: [60, 30, 102],
+        skyBot: [133, 74, 143],
+        ridge1: [88, 52, 122],
+        ridge2: [56, 30, 84],
+        snowFront: [75, 46, 110],
+        snowTop: [200, 179, 235],
+        moonColor: [243, 232, 255],
         aurora: { primary: "rgba(140, 225, 255, 0.22)", secondary: "rgba(255, 120, 185, 0.22)" },
         mistAlpha: 0.18,
         ridgeAmp1: 82,
@@ -716,19 +759,33 @@
       }
     ];
 
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function lerpRgb(c1, c2, t, alpha = 1) {
+      const r = Math.round(lerp(c1[0], c2[0], t));
+      const g = Math.round(lerp(c1[1], c2[1], t));
+      const b = Math.round(lerp(c1[2], c2[2], t));
+      return alpha < 1 ? `rgba(${r}, ${g}, ${b}, ${alpha})` : `rgb(${r}, ${g}, ${b})`;
+    }
+
     const SpriteAssets = (() => {
-      const CACHE_VER = "v13";
+      const CACHE_VER = "v18";
       const slots = {
         "trineu.png": { img: new Image(), ready: false },
         "rens_1.png": { img: new Image(), ready: false },
         "rens_2.png": { img: new Image(), ready: false },
         "rens_3.png": { img: new Image(), ready: false },
-        "rens_4.png": { img: new Image(), ready: false }
+        "rens_4.png": { img: new Image(), ready: false },
+        "os_polar.png": { img: new Image(), ready: false }
       };
 
       function updateStatusBadge() {
-        const count = Object.values(slots).filter((s) => s.ready).length;
-        btnPng.textContent = `PNG ${count}/5`;
+        const coreKeys = ["trineu.png", "rens_1.png", "rens_2.png", "rens_3.png", "rens_4.png"];
+        const count = coreKeys.filter((k) => slots[k].ready).length;
+        const bearTag = slots["os_polar.png"].ready ? "+OS" : "";
+        btnPng.textContent = `PNG ${count}/5${bearTag}`;
         if (count === 5) btnPng.classList.add("ok");
         else btnPng.classList.remove("ok");
       }
@@ -785,7 +842,9 @@
         sleighImg: slots["trineu.png"].img,
         getRegularFrame,
         hasGuide: () => slots["rens_4.png"].ready,
-        guideImg: slots["rens_4.png"].img
+        guideImg: slots["rens_4.png"].img,
+        hasPolarBear: () => slots["os_polar.png"].ready,
+        polarBearImg: slots["os_polar.png"].img
       };
     })();
 
@@ -794,6 +853,7 @@
       let muted = false;
       let windGain = null;
       let melodyTimer = null;
+      let jingleTimer = 0;
       let step = 0;
       const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63];
 
@@ -849,20 +909,60 @@
         if (windGain && ac) windGain.gain.setTargetAtTime(muted ? 0 : 0.015, ac.currentTime, 0.08);
       }
 
-      function star(turbo = false) {
+      function jingleStep(dt) {
+        jingleTimer -= dt;
+        if (jingleTimer > 0) return;
+        jingleTimer = 0.24;
+        if (!ac || muted) return;
+        const now = ac.currentTime;
+        [1567.98, 2093.00, 2637.02].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          const t0 = now + idx * 0.035;
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.022, t0 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.15);
+        });
+      }
+
+      function ramp() {
         if (!ac || muted) return;
         const now = ac.currentTime;
         const osc = ac.createOscillator();
         const g = ac.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(turbo ? 780 : 620, now);
-        osc.frequency.exponentialRampToValueAtTime(turbo ? 1320 : 980, now + 0.2);
-        g.gain.setValueAtTime(0.04, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.22);
+        g.gain.setValueAtTime(0.032, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
         osc.connect(g);
         g.connect(ac.destination);
         osc.start(now);
-        osc.stop(now + 0.23);
+        osc.stop(now + 0.25);
+      }
+
+      function chew() {
+        if (!ac || muted) return;
+        const now = ac.currentTime;
+        [420, 310, 480].forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "square";
+          const t0 = now + idx * 0.055;
+          osc.frequency.setValueAtTime(f, t0);
+          g.gain.setValueAtTime(0.018, t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.055);
+        });
       }
 
       function gift() {
@@ -900,39 +1000,41 @@
 
       function wind(ratio, air) {
         if (!ac || !windGain || muted) return;
-        const val = 0.01 + ratio * (air ? 0.028 : 0.015);
+        const val = 0.004 + Math.max(0, ratio) * (air ? 0.028 : 0.015);
         windGain.gain.setTargetAtTime(val, ac.currentTime, 0.1);
       }
 
-      return { init, toggleMute, star, gift, bump, wind };
+      return { init, toggleMute, jingleStep, ramp, chew, gift, bump, wind };
     })();
 
     const TRAIN_OFFSETS = [0, 58, 88, 118, 148];
 
     const state = {
       mode: "menu",
+      giftFxTimer: 0,
       w: 1280,
       h: 720,
       dpr: 1,
       worldX: 0,
       distance: 0,
       levelStartDistance: 0,
+      levelBlend: 0,
       gifts: 0,
       lastShownGifts: 0,
       totalStarsCount: 0,
-      levelStarsCount: 0,
-      levelStructuresSeen: 0,
-      levelStructuresDelivered: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_vertical_v13_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_v18_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
+      chewTimer: 0,
+      rampSoundCooldown: 0,
       multiplier: 1,
       comboFill: 0,
       holdingClimb: false,
       holdingDive: false,
+      holdingBrake: false,
       holdingBoost: false,
       sleigh: {
         x: 215,
@@ -970,6 +1072,33 @@
 
     function currentLevelCfg() {
       return LEVELS[(state.level - 1) % LEVELS.length];
+    }
+
+    function nextLevelCfg() {
+      return LEVELS[state.level % LEVELS.length];
+    }
+
+    function blendedLevelStyle() {
+      const a = currentLevelCfg();
+      const b = nextLevelCfg();
+      const t = Math.max(0, Math.min(1, state.levelBlend));
+      return {
+        name: a.name,
+        structureStyle: a.structureStyle,
+        targetMeters: a.targetMeters,
+        skyTop: lerpRgb(a.skyTop, b.skyTop, t),
+        skyMid: lerpRgb(a.skyMid, b.skyMid, t),
+        skyBot: lerpRgb(a.skyBot, b.skyBot, t),
+        ridge1: lerpRgb(a.ridge1, b.ridge1, t),
+        ridge2: lerpRgb(a.ridge2, b.ridge2, t),
+        snowFront: lerpRgb(a.snowFront, b.snowFront, t),
+        snowTop: lerpRgb(a.snowTop, b.snowTop, t),
+        moonColor: lerpRgb(a.moonColor, b.moonColor, t),
+        aurora: t > 0.5 && b.aurora ? b.aurora : a.aurora,
+        mistAlpha: lerp(a.mistAlpha, b.mistAlpha, t),
+        ridgeAmp1: lerp(a.ridgeAmp1, b.ridgeAmp1, t),
+        ridgeAmp2: lerp(a.ridgeAmp2, b.ridgeAmp2, t)
+      };
     }
 
     function catmullRom(p0, p1, p2, p3, t) {
@@ -1028,7 +1157,7 @@
       const sinWave = Math.sin(wavePhase) * serpentAmp;
       const sinSlope = Math.cos(wavePhase) * (serpentAmp * 0.014);
 
-      const y = Math.min(gy, Math.max(state.h * 0.16, gy - liftHeight + sinWave));
+      const y = Math.min(gy, gy - liftHeight + sinWave);
       const angle = Math.max(-0.58, Math.min(0.65, slope + sinSlope + pitchBias));
 
       return { x: screenX, y, angle, gy, slope };
@@ -1044,24 +1173,21 @@
       state.sleigh.x = Math.min(220, state.w * 0.18);
     }
 
-    function resetLevelCountersOnly() {
-      state.levelStartDistance = state.distance;
-      state.levelStarsCount = 0;
-      state.levelStructuresSeen = 0;
-      state.levelStructuresDelivered = 0;
-    }
-
     function resetWorld() {
       state.worldX = 0;
       state.distance = 0;
+      state.levelStartDistance = 0;
+      state.levelBlend = 0;
+      state.giftFxTimer = 0;
       state.gifts = 0;
       state.lastShownGifts = 0;
       state.totalStarsCount = 0;
       state.timeLeft = 65;
       state.level = 1;
-      resetLevelCountersOnly();
       state.magic = 100;
       state.turboTimer = 0;
+      state.chewTimer = 0;
+      state.rampSoundCooldown = 0;
       state.multiplier = 1;
       state.comboFill = 0;
       state.splineNodes = [];
@@ -1100,6 +1226,40 @@
       updateHud();
     }
 
+    function spawnBalloonAt(x) {
+      const isLarge = Math.random() < 0.5;
+      const pal = BALLOON_PALETTES[Math.floor(Math.random() * BALLOON_PALETTES.length)];
+      state.balloons.push({
+        worldX: x,
+        y: state.h * (0.26 + Math.random() * 0.26),
+        r: isLarge ? 30 : 20,
+        sizeKind: isLarge ? "gran" : "mitja",
+        ascentSpeed: (isLarge ? 26 : 42) + Math.random() * 28,
+        dir: Math.random() < 0.5 ? -1 : 1,
+        wobblePhase: Math.random() * Math.PI * 2,
+        palette: pal,
+        hit: false,
+        deflating: false,
+        deflateScale: 1,
+        fallVy: 0,
+        tilt: 0
+      });
+    }
+
+    function pickStarPowerType() {
+      const r = Math.random();
+      if (r < 0.36) return "turbo";
+      if (r < 0.72) return "magic";
+      return "mult";
+    }
+
+    function rudolphNeedsPower(powerType) {
+      if (powerType === "turbo") return state.turboTimer <= 0.1;
+      if (powerType === "magic") return state.magic < 94;
+      if (powerType === "mult") return state.multiplier < 8;
+      return true;
+    }
+
     function spawnSection(x) {
       const cfg = currentLevelCfg();
       const style = cfg.structureStyle;
@@ -1115,7 +1275,6 @@
               w: 108,
               h: 72,
               delivered: false,
-              countedSeen: false,
               smokeSeed: Math.random() * 10
             });
           }
@@ -1129,17 +1288,8 @@
           state.fences.push({ worldX: x, w: 74 });
         }
 
-        if (Math.random() < 0.48) {
-          const pal = BALLOON_PALETTES[Math.floor(Math.random() * BALLOON_PALETTES.length)];
-          state.balloons.push({
-            worldX: x + 150 + Math.random() * 90,
-            baseY: state.h * (0.28 + Math.random() * 0.24),
-            r: 20 + Math.random() * 5,
-            bobPhase: Math.random() * Math.PI * 2,
-            bobAmp: 12 + Math.random() * 10,
-            palette: pal,
-            hit: false
-          });
+        if (Math.random() < 0.55) {
+          spawnBalloonAt(x + 150 + Math.random() * 90);
         }
       } else if (style === "cabanes") {
         if (roll < 0.10) {
@@ -1149,7 +1299,6 @@
             w: 96,
             h: 58,
             delivered: false,
-            countedSeen: false,
             smokeSeed: Math.random() * 10
           });
         } else if (roll < 0.84) {
@@ -1166,16 +1315,18 @@
           state.ramps.push({ worldX: x, w: 92, h: 26 });
         }
       } else if (style === "edificis") {
-        if (roll < 0.42) {
+        if (roll < 0.48) {
           state.trains.push({
             worldX: x,
             cars: 3 + Math.floor(Math.random() * 2),
             carW: 54,
-            carH: 30,
+            carH: 26,
             speed: (Math.random() < 0.5 ? -1 : 1) * (95 + Math.random() * 55),
+            tunnelLeftX: x - 90,
+            tunnelRightX: x + 310,
             hit: false
           });
-        } else if (roll < 0.72) {
+        } else if (roll < 0.76) {
           const cluster = Math.random() < 0.4 ? 2 : 1;
           for (let k = 0; k < cluster; k++) {
             state.structures.push({
@@ -1184,7 +1335,6 @@
               w: 84,
               h: 102 + (k % 2) * 24,
               delivered: false,
-              countedSeen: false,
               smokeSeed: Math.random() * 10
             });
           }
@@ -1213,7 +1363,6 @@
             w: 88,
             h: 54,
             delivered: false,
-            countedSeen: false,
             smokeSeed: Math.random() * 10
           });
         } else {
@@ -1225,11 +1374,11 @@
         const count = 3 + Math.floor(Math.random() * 2);
         const baseStarY = state.h * (0.34 + Math.random() * 0.28);
         for (let i = 0; i < count; i++) {
-          const isTurbo = i === count - 1 && Math.random() < 0.48;
+          const powerType = pickStarPowerType();
           state.stars.push({
             worldX: x + 85 + i * 42,
             y: baseStarY + Math.sin(i * 1.1) * 14,
-            turbo: isTurbo,
+            powerType,
             collected: false,
             rot: Math.random() * Math.PI
           });
@@ -1281,49 +1430,24 @@
       }
     }
 
-    function openLevelSummary() {
+    function openLevel4Summary() {
       state.mode = "level_summary";
       state.holdingClimb = false;
       state.holdingDive = false;
+      state.holdingBrake = false;
       state.holdingBoost = false;
+      nextLevelBanner.classList.remove("show");
 
-      const isLevel4Finished = state.level === 4;
       const totalMeters = Math.floor(state.distance);
       const totalThings = state.gifts + state.totalStarsCount + totalMeters;
 
-      if (isLevel4Finished) {
-        lvlSummaryTitle.textContent = "SAC BUIT! EL PARE NOEL JA POT DESCANSAR";
-        lvlSummarySub.textContent =
-          "Ha repartit totes les joguines que hi havia dins el sac... però no tothom estarà content!";
-        lblDelivered.textContent = "TOTAL REGALS ENTREGATS";
-        lblRemaining.textContent = "COSES TOTALS";
-        lblStars.textContent = "ESTRELLES TOTALS";
-        lblMeters.textContent = "METRES TOTALS";
-
-        lvlDelivered.textContent = String(state.gifts);
-        lvlRemaining.textContent = String(totalThings);
-        lvlStars.textContent = String(state.totalStarsCount);
-        lvlMeters.textContent = `${totalMeters.toLocaleString("ca-ES")} m`;
-        btnContinueLevel.textContent = "SEGUIM REPARTINT";
-      } else {
-        const cfg = currentLevelCfg();
-        const metersDone = Math.max(0, Math.floor(state.distance - state.levelStartDistance));
-        const deliveredCount = state.levelStructuresDelivered;
-        const remainingCount = Math.max(0, state.levelStructuresSeen - deliveredCount);
-
-        lvlSummaryTitle.textContent = `NIVELL ${state.level} · ${cfg.name}`;
-        lvlSummarySub.textContent = "Resum d'estadístiques del nivell. Voleu continuar repartint o tornar a començar?";
-        lblDelivered.textContent = "CASES AMB REGAL";
-        lblRemaining.textContent = "CASES PENDENTS";
-        lblStars.textContent = "ESTRELLES ACONSEGUIDES";
-        lblMeters.textContent = "METRES FETS";
-
-        lvlDelivered.textContent = String(deliveredCount);
-        lvlRemaining.textContent = String(remainingCount);
-        lvlStars.textContent = String(state.levelStarsCount);
-        lvlMeters.textContent = `${metersDone} m`;
-        btnContinueLevel.textContent = "SEGUIM REPARTINT";
-      }
+      lvlSummaryTitle.textContent = "SAC BUIT! EL PARE NOEL JA POT DESCANSAR";
+      lvlSummarySub.textContent =
+        "Ha repartit totes les joguines que hi havia dins el sac... però no tothom estarà content!";
+      lvlDelivered.textContent = String(state.gifts);
+      lvlRemaining.textContent = String(totalThings);
+      lvlStars.textContent = String(state.totalStarsCount);
+      lvlMeters.textContent = `${totalMeters.toLocaleString("ca-ES")} m`;
 
       levelOverlay.classList.add("visible");
       AudioEngine.gift();
@@ -1360,6 +1484,17 @@
         return;
       }
 
+      if (state.giftFxTimer > 0) {
+        state.giftFxTimer = Math.max(0, state.giftFxTimer - dt);
+      }
+
+      if (state.chewTimer > 0) {
+        state.chewTimer = Math.max(0, state.chewTimer - dt);
+      }
+      if (state.rampSoundCooldown > 0) {
+        state.rampSoundCooldown = Math.max(0, state.rampSoundCooldown - dt);
+      }
+
       if (state.turboTimer > 0) {
         state.turboTimer = Math.max(0, state.turboTimer - dt);
         state.magic = state.maxMagic;
@@ -1367,41 +1502,94 @@
 
       for (const tr of state.trains) {
         tr.worldX += tr.speed * dt;
+        const span = tr.tunnelRightX - tr.tunnelLeftX;
+        if (tr.worldX > tr.tunnelRightX) tr.worldX = tr.tunnelLeftX;
+        if (tr.worldX < tr.tunnelLeftX - span * 0.25) tr.worldX = tr.tunnelRightX - 40;
       }
+
+      for (const bl of state.balloons) {
+        bl.wobblePhase += dt * 7;
+        if (!bl.deflating) {
+          bl.y += bl.dir * bl.ascentSpeed * dt;
+          if (bl.y < state.h * 0.14) {
+            bl.y = state.h * 0.14;
+            bl.dir = 1;
+          } else if (bl.y > state.h * 0.56) {
+            bl.y = state.h * 0.56;
+            bl.dir = -1;
+          }
+        } else {
+          bl.deflateScale = Math.max(0.18, bl.deflateScale - 1.8 * dt);
+          bl.fallVy += 520 * dt;
+          bl.y += bl.fallVy * dt;
+          bl.tilt += Math.sin(bl.wobblePhase * 2.2) * 8 * dt;
+        }
+      }
+
+      const nearSnow = sl.liftOffset <= 14;
+      const brakingOnSnow = state.holdingBrake && nearSnow;
 
       const leadPose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, 0);
       const sleighPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, 0);
-      const downhillAccel = Math.sin(leadPose.slope * 0.65 + sleighPose.slope * 0.35) * 190;
+      const downhillAccel = brakingOnSnow ? 0 : Math.sin(leadPose.slope * 0.65 + sleighPose.slope * 0.35) * 190;
 
-      // Boost exclusivament de velocitat
       const usingSpeedBoost = state.holdingBoost && (state.magic > 0.2 || state.turboTimer > 0);
       let targetVx = 360 + (state.level - 1) * 24 + downhillAccel;
       if (state.turboTimer > 0) targetVx += 220;
       if (usingSpeedBoost) targetVx += 220;
-      if (state.holdingDive) targetVx -= 75;
-      targetVx = Math.max(185, Math.min(780, targetVx));
-      sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 5.2);
+      if (state.holdingDive && !brakingOnSnow) targetVx -= 75;
+      if (brakingOnSnow) targetVx = 0;
+
+      if (brakingOnSnow) {
+        sl.vx = Math.max(0, sl.vx - 980 * dt);
+        AudioEngine.jingleStep(dt);
+      } else {
+        targetVx = Math.max(185, Math.min(780, targetVx));
+        sl.vx += (targetVx - sl.vx) * Math.min(1, dt * 5.2);
+      }
 
       state.worldX += sl.vx * dt;
       state.distance += (sl.vx * dt) / 13;
 
       const lvlCfg = currentLevelCfg();
       const levelProgressMeters = state.distance - state.levelStartDistance;
-      if (levelProgressMeters >= lvlCfg.targetMeters) {
-        openLevelSummary();
-        return;
+      const progressRatio = levelProgressMeters / lvlCfg.targetMeters;
+
+      state.levelBlend = Math.max(0, Math.min(1, (progressRatio - 0.70) / 0.30));
+
+      if (progressRatio >= 0.8 && progressRatio < 1.0) {
+        if (state.level < 4) {
+          const nextCfg = LEVELS[state.level % LEVELS.length];
+          nextLevelBanner.textContent = `80% · PROPER: NIVELL ${state.level + 1} (${nextCfg.name})`;
+        } else {
+          nextLevelBanner.textContent = "80% · PROPER: FINAL DEL SAC AL POL NORD";
+        }
+        nextLevelBanner.classList.add("show");
+      } else {
+        nextLevelBanner.classList.remove("show");
       }
 
-      // Control vertical lliure: pujar alt (holdingClimb) o baixar fins a la neu (holdingDive)
+      if (levelProgressMeters >= lvlCfg.targetMeters) {
+        if (state.level >= 4) {
+          openLevel4Summary();
+          return;
+        }
+        state.level += 1;
+        state.levelStartDistance = state.distance;
+        state.levelBlend = 0;
+        state.timeLeft = Math.min(99, state.timeLeft + 25);
+        addCombo(0.75);
+        addParticles(sl.x + 40, sl.y - 24, "#ffe082", 14, 140);
+      }
+
       let pitchBias = 0;
       if (state.holdingClimb) {
-        sl.liftOffset = Math.min(460, sl.liftOffset + 340 * dt);
+        sl.liftOffset = Math.min(state.h + 180, sl.liftOffset + 380 * dt);
         pitchBias = -0.18;
       } else if (state.holdingDive) {
-        sl.liftOffset = Math.max(0, sl.liftOffset - 360 * dt);
+        sl.liftOffset = Math.max(0, sl.liftOffset - 380 * dt);
         pitchBias = 0.14;
-      } else {
-        // Suavitzat neutre si no es prem pujar ni baixar
+      } else if (!brakingOnSnow) {
         sl.liftOffset += (115 - sl.liftOffset) * Math.min(1, dt * 2.2);
       }
 
@@ -1409,8 +1597,12 @@
         const rx = ramp.worldX - state.worldX;
         const headX = sl.x + leadOffset;
         if (headX > rx && headX < rx + ramp.w) {
-          sl.liftOffset = Math.min(460, sl.liftOffset + 240 * dt);
+          sl.liftOffset = Math.min(state.h + 180, sl.liftOffset + 240 * dt);
           state.magic = Math.min(state.maxMagic, state.magic + 18 * dt);
+          if (state.rampSoundCooldown <= 0) {
+            state.rampSoundCooldown = 0.35;
+            AudioEngine.ramp();
+          }
           if (Math.random() < 0.5) addParticles(sl.x + 20, sl.y - 24, "#ffd97d", 1, 85);
         }
       }
@@ -1418,9 +1610,8 @@
       const curPose = sampleSerpentPoseAt(0, sl.liftOffset, sl.serpentAmp, pitchBias);
       sl.grounded = sl.liftOffset <= 3;
       sl.y = curPose.y;
-      sl.angle = curPose.angle;
+      sl.angle = brakingOnSnow ? curPose.slope * 0.6 : curPose.angle;
 
-      // Consum del Nose Boost només quan s'accelera amb Boost; recàrrega per la neu si no es fa servir
       if (usingSpeedBoost) {
         if (state.turboTimer <= 0) {
           state.magic = Math.max(0, state.magic - 48 * dt);
@@ -1430,13 +1621,13 @@
         state.magic = Math.min(state.maxMagic, state.magic + 10 * dt);
       }
 
-      if (sl.grounded && state.holdingDive && Math.random() < 0.55) {
-        addParticles(sl.x - 20, curPose.gy, "#dce9fc", 1, 60);
-      } else if (sl.grounded && Math.random() < 0.22) {
+      if (sl.grounded && (brakingOnSnow || state.holdingDive) && Math.random() < 0.55) {
+        addParticles(sl.x - 20, curPose.gy, "#dce9fc", 1, 50);
+      } else if (sl.grounded && sl.vx > 20 && Math.random() < 0.22) {
         addParticles(sl.x - 20, curPose.gy, "#c7daf7", 1, 35);
       }
 
-      sl.phase += dt * (usingSpeedBoost ? 19 : 13);
+      sl.phase += dt * (brakingOnSnow ? 3 : usingSpeedBoost ? 19 : 13);
       pushTrail(dt);
 
       const guidePose = sampleSerpentPoseAt(leadOffset, sl.liftOffset, sl.serpentAmp, pitchBias);
@@ -1447,77 +1638,69 @@
         const dx = sx - guidePose.x;
         const dy = st.y - (guidePose.y - 24);
         if (dx * dx + dy * dy < 64 * 64) {
+          if (!rudolphNeedsPower(st.powerType)) {
+            continue;
+          }
           st.collected = true;
-          state.levelStarsCount += 1;
           state.totalStarsCount += 1;
+          state.chewTimer = 0.55;
           triggerBoostStarHighlight();
-          if (st.turbo) {
+          AudioEngine.chew();
+
+          if (st.powerType === "turbo") {
             state.turboTimer = 6.0;
             state.magic = state.maxMagic;
             addCombo(1.25);
-            AudioEngine.star(true);
-            addParticles(sx, st.y, "#ff7a7a", 18, 160);
-          } else {
-            state.magic = Math.min(state.maxMagic, state.magic + 30);
+            addParticles(sx, st.y, STAR_POWERUPS.turbo.color, 18, 160);
+          } else if (st.powerType === "magic") {
+            state.magic = Math.min(state.maxMagic, state.magic + 35);
             addCombo(0.75);
-            AudioEngine.star(false);
-            addParticles(sx, st.y, "#ffd875", 10, 120);
+            addParticles(sx, st.y, STAR_POWERUPS.magic.color, 12, 130);
+          } else {
+            addCombo(1.0);
+            addParticles(sx, st.y, STAR_POWERUPS.mult.color, 14, 140);
           }
         }
       }
 
-      const nowSec = performance.now() * 0.002;
       for (const bl of state.balloons) {
         if (bl.hit) continue;
         const bx = bl.worldX - state.worldX;
-        const by = bl.baseY + Math.sin(nowSec + bl.bobPhase) * bl.bobAmp;
+        const by = bl.y;
         const hitGuide = Math.hypot(bx - guidePose.x, by - (guidePose.y - 22)) < bl.r + 22;
         const hitSleigh = Math.hypot(bx - (sl.x + 10), by - (sl.y - 20)) < bl.r + 26;
         if (hitGuide || hitSleigh) {
           bl.hit = true;
+          bl.deflating = true;
+          bl.fallVy = 90;
+          bl.tilt = (Math.random() < 0.5 ? -1 : 1) * 0.45;
+
+          const lostGifts = bl.sizeKind === "gran" ? 2 : 1;
+          state.gifts = Math.max(0, state.gifts - lostGifts);
+          triggerGiftFeedback(true);
+
           if (state.turboTimer <= 0) {
-            sl.vx *= 0.50;
+            sl.vx *= 0.52;
             state.multiplier = 1;
             state.comboFill = 0;
-            AudioEngine.bump(false);
           }
+          AudioEngine.bump(false);
           addParticles(bx, by, bl.palette.stripe, 16, 150);
         }
       }
 
+      // En entregar un regal a una casa, s'activa temporalment l'efecte visual i després es desactiva sol
       for (const st of state.structures) {
         const sx = st.worldX - state.worldX;
-        if (!st.countedSeen && sx + st.w * 0.5 < sl.x + 20) {
-          st.countedSeen = true;
-          state.levelStructuresSeen += 1;
-        }
         const sg = groundYAt(st.worldX + st.w * 0.5);
         if (!st.delivered && Math.abs(sl.x - (sx + st.w * 0.5)) < 74 && Math.abs(curPose.gy - sg) < 76) {
           st.delivered = true;
-          state.levelStructuresDelivered += 1;
+          state.giftFxTimer = 1.6;
           state.gifts += 1 * state.multiplier;
           state.timeLeft = Math.min(99, state.timeLeft + 4);
           addCombo(0.85);
           AudioEngine.gift();
-          addParticles(sx + st.w * 0.5, sg - 28, "#ff6b6b", 12, 130);
-        }
-      }
-
-      for (const tr of state.trains) {
-        if (tr.hit) continue;
-        const totalW = tr.cars * (tr.carW + 6);
-        const startX = tr.worldX - state.worldX;
-        const centerWx = tr.worldX + totalW * 0.5;
-        const ty = groundYAt(centerWx);
-        if (sl.x + 18 > startX && sl.x - 16 < startX + totalW && sl.y > ty - tr.carH - 4 && sl.y < ty + 8) {
-          tr.hit = true;
-          if (state.turboTimer <= 0) {
-            sl.vx *= 0.45;
-            state.multiplier = 1;
-            state.comboFill = 0;
-            AudioEngine.bump(false);
-          }
-          addParticles(sl.x + 10, ty - tr.carH * 0.6, "#ffe082", 14, 140);
+          addParticles(sx + st.w * 0.5, sg - 28, "#ff6b6b", 18, 155);
         }
       }
 
@@ -1577,6 +1760,7 @@
 
       const maxX = Math.max(
         state.structures.reduce((m, o) => Math.max(m, o.worldX), 0),
+        state.balloons.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.rocks.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.polarBears.reduce((m, o) => Math.max(m, o.worldX), 0),
         state.trains.reduce((m, o) => Math.max(m, o.worldX), 0),
@@ -1590,10 +1774,10 @@
       }
 
       state.stars = state.stars.filter((o) => !o.collected && o.worldX - state.worldX > -140);
-      state.balloons = state.balloons.filter((o) => !o.hit && o.worldX - state.worldX > -140);
+      state.balloons = state.balloons.filter((o) => (!o.deflating || o.y < state.h + 120) && o.worldX - state.worldX > -140);
       state.rocks = state.rocks.filter((o) => o.worldX - state.worldX > -140);
       state.polarBears = state.polarBears.filter((o) => o.worldX - state.worldX > -220);
-      state.trains = state.trains.filter((o) => o.worldX - state.worldX > -420);
+      state.trains = state.trains.filter((o) => o.tunnelRightX - state.worldX > -320);
       state.pineTrees = state.pineTrees.filter((o) => o.worldX - state.worldX > -140);
       state.ramps = state.ramps.filter((o) => o.worldX - state.worldX > -180);
       state.structures = state.structures.filter((o) => o.worldX - state.worldX > -260);
@@ -1640,10 +1824,11 @@
 
     function endGame() {
       state.mode = "gameover";
+      nextLevelBanner.classList.remove("show");
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_vertical_v13_best", String(state.best));
+        localStorage.setItem("vol_nadal_v18_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1659,13 +1844,15 @@
       hudDistance.textContent = Math.floor(state.distance).toLocaleString("ca-ES");
 
       if (state.gifts > state.lastShownGifts) {
-        triggerGiftPop();
+        triggerGiftFeedback(false);
       }
       state.lastShownGifts = state.gifts;
       hudGifts.textContent = String(state.gifts);
 
+      const chewTag = state.chewTimer > 0 ? " · RUDOLPH MASTEGA" : "";
+      const stopTag = state.sleigh.vx < 8 && state.sleigh.liftOffset <= 14 ? " · ATURAT (CASCABELLS)" : "";
       const turboTag = state.turboTimer > 0 ? " · TURBO ACTIU" : "";
-      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}`;
+      hudMeta.textContent = `NIVELL ${state.level} · ${cfg.name} · ${Math.floor(lapMeters)}/${cfg.targetMeters}M · ${Math.ceil(state.timeLeft)}S${turboTag}${stopTag}${chewTag}`;
       lapBarFill.style.width = `${pct}%`;
       noseFill.style.width = `${Math.max(0, Math.min(100, (state.magic / state.maxMagic) * 100))}%`;
 
@@ -1710,8 +1897,100 @@
       ctx.restore();
     }
 
+    // Capa visual activa a tot el joc, amb reforç automàtic temporal en entregar regals
+    function drawLightVolumetricOverlay(w, h, poses) {
+      const giftBoost = state.giftFxTimer > 0 ? Math.min(1, state.giftFxTimer / 1.6) : 0;
+      ctx.save();
+
+      const beamAlpha = 0.07 + giftBoost * 0.12;
+      const beam1 = ctx.createLinearGradient(w * 0.58, 0, w * 0.22, h * 0.82);
+      beam1.addColorStop(0, `rgba(255, 232, 185, ${beamAlpha.toFixed(3)})`);
+      beam1.addColorStop(1, "rgba(215, 235, 255, 0)");
+      ctx.fillStyle = beam1;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.52, 0);
+      ctx.lineTo(w * 0.74, 0);
+      ctx.lineTo(w * 0.42, h * 0.85);
+      ctx.lineTo(w * 0.14, h * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      const guide = poses[poses.length - 1];
+      const sleigh = poses[0];
+      const cx = (sleigh.x + guide.x) * 0.5;
+      const cy = Math.max(40, Math.min(h - 60, (sleigh.y + guide.y) * 0.5 - 16));
+      const radius = 175 + giftBoost * 85;
+      const glow = ctx.createRadialGradient(cx, cy, 12, cx, cy, radius);
+      glow.addColorStop(0, `rgba(255, 210, 145, ${(0.14 + giftBoost * 0.24).toFixed(3)})`);
+      glow.addColorStop(0.55, `rgba(155, 195, 255, ${(0.05 + giftBoost * 0.08).toFixed(3)})`);
+      glow.addColorStop(1, "rgba(155, 195, 255, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBackgroundTrainsAndTunnels(w, h) {
+      for (const tr of state.trains) {
+        const startX = tr.worldX - state.worldX;
+        const leftTunnelX = tr.tunnelLeftX - state.worldX;
+        const rightTunnelX = tr.tunnelRightX - state.worldX;
+
+        if (rightTunnelX < -140 || leftTunnelX > w + 140) continue;
+
+        const trackY = h * 0.57;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(140, 175, 215, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(leftTunnelX, trackY);
+        ctx.lineTo(rightTunnelX, trackY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.rect(leftTunnelX + 12, trackY - 46, Math.max(0, rightTunnelX - leftTunnelX - 24), 52);
+        ctx.clip();
+
+        for (let c = 0; c < tr.cars; c++) {
+          const cx = startX + c * (tr.carW + 6);
+          const isEngine = c === tr.cars - 1;
+          ctx.fillStyle = isEngine ? "rgba(155, 52, 68, 0.85)" : "rgba(32, 62, 96, 0.82)";
+          ctx.strokeStyle = "rgba(190, 225, 245, 0.45)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(cx, trackY - tr.carH, tr.carW, tr.carH - 3, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(255, 224, 130, 0.75)";
+          for (let wIdx = 0; wIdx < 3; wIdx++) {
+            ctx.fillRect(cx + 8 + wIdx * 15, trackY - tr.carH + 6, 8, 6);
+          }
+        }
+        ctx.restore();
+
+        [leftTunnelX, rightTunnelX].forEach((tx) => {
+          ctx.save();
+          ctx.fillStyle = "#081221";
+          ctx.strokeStyle = "#88b2cc";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(tx, trackY, 20, Math.PI, 0);
+          ctx.lineTo(tx + 20, trackY + 4);
+          ctx.lineTo(tx - 20, trackY + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+    }
+
     function draw() {
-      const cfg = currentLevelCfg();
+      const cfg = blendedLevelStyle();
       const w = state.w;
       const h = state.h;
 
@@ -1755,12 +2034,14 @@
       ctx.arc(moonX + moonR * 0.12, moonY - moonR * 0.32, moonR * 0.12, 0, Math.PI * 2);
       ctx.fill();
 
+      drawBackgroundTrainsAndTunnels(w, h);
+
       drawRidgeWithTrees(state.worldX * 0.14, h * 0.55, cfg.ridgeAmp1, cfg.ridge1, state.level === 2 ? 22 : 14);
       drawRidgeWithTrees(state.worldX * 0.28, h * 0.64, cfg.ridgeAmp2, cfg.ridge2, state.level === 2 ? 27 : 18);
 
       const mist = ctx.createLinearGradient(0, h * 0.53, 0, h * 0.75);
       mist.addColorStop(0, "rgba(180, 205, 235, 0)");
-      mist.addColorStop(0.5, `rgba(180, 205, 235, ${cfg.mistAlpha})`);
+      mist.addColorStop(0.5, `rgba(180, 205, 235, ${cfg.mistAlpha + 0.06})`);
       mist.addColorStop(1, "rgba(180, 205, 235, 0)");
       ctx.fillStyle = mist;
       ctx.fillRect(0, h * 0.53, w, h * 0.22);
@@ -1793,7 +2074,7 @@
       }
 
       const metersPerPx = 1 / 13;
-      const goalWorldX = (state.levelStartDistance + cfg.targetMeters) / metersPerPx;
+      const goalWorldX = (state.levelStartDistance + currentLevelCfg().targetMeters) / metersPerPx;
       const goalScreenX = goalWorldX - state.worldX;
       if (goalScreenX > -120 && goalScreenX < w + 120) {
         const gy = groundYAt(goalWorldX);
@@ -1822,13 +2103,6 @@
         else ctx.lineTo(x, sy);
       }
       ctx.stroke();
-
-      for (const tr of state.trains) {
-        const startX = tr.worldX - state.worldX;
-        const totalW = tr.cars * (tr.carW + 6);
-        if (startX + totalW < -80 || startX > w + 80) continue;
-        drawTrainConvoy(tr, startX);
-      }
 
       for (const bear of state.polarBears) {
         const moveOffset = Math.sin(performance.now() * 0.002 + bear.pacePhase) * bear.paceAmp;
@@ -1866,20 +2140,19 @@
         drawSnowRock(rx, ry, rk.r);
       }
 
-      const nowSec = performance.now() * 0.002;
       for (const bl of state.balloons) {
-        if (bl.hit) continue;
         const bx = bl.worldX - state.worldX;
-        if (bx < -80 || bx > w + 80) continue;
-        const by = bl.baseY + Math.sin(nowSec + bl.bobPhase) * bl.bobAmp;
-        drawHotAirBalloon(bx, by, bl.r, bl.palette);
+        if (bx < -90 || bx > w + 90) continue;
+        drawHotAirBalloon(bx, bl.y, bl.r, bl);
       }
 
       for (const st of state.stars) {
         if (st.collected) continue;
         const sx = st.worldX - state.worldX;
         if (sx < -50 || sx > w + 50) continue;
-        drawFivePointStar(sx, st.y, st.turbo ? 13 : 9, st.rot, st.turbo);
+        const pCfg = STAR_POWERUPS[st.powerType] || STAR_POWERUPS.magic;
+        const needed = rudolphNeedsPower(st.powerType);
+        drawFivePointStar(sx, st.y, st.powerType === "turbo" ? 13 : 9.5, st.rot, pCfg, needed);
       }
 
       for (let i = 0; i < state.trail.length; i++) {
@@ -1897,10 +2170,12 @@
         sampleSerpentPoseAt(off, state.sleigh.liftOffset, state.sleigh.serpentAmp, 0)
       );
 
+      drawLightVolumetricOverlay(w, h, poses);
+
       drawSyncedReins(poses);
       drawSyncedSleigh(poses[0]);
       for (let i = 1; i < poses.length; i++) {
-        drawSyncedDeer(poses[i], i - 1, i === poses.length - 1, state.sleigh.phase);
+        drawSyncedDeer(poses[i], i - 1, i === poses.length - 1, state.sleigh.phase, state.chewTimer);
       }
 
       for (const p of state.particles) {
@@ -1914,15 +2189,25 @@
 
       ctx.fillStyle = "rgba(240, 247, 255, 0.72)";
       for (const s of state.snow) {
+        const radius = s.r > 2.3 ? s.r * 1.45 : s.r;
         ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x * w, s.y * h, radius, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    function drawHotAirBalloon(x, y, r, palette) {
+    function drawHotAirBalloon(x, y, r, bl) {
+      const palette = bl.palette;
+      const wobbleAngle = bl.deflating
+        ? bl.tilt + Math.sin(bl.wobblePhase * 3) * 0.25
+        : Math.sin(bl.wobblePhase) * 0.06;
+      const sx = bl.deflating ? bl.deflateScale * 0.72 : 1;
+      const sy = bl.deflating ? Math.max(0.45, bl.deflateScale * 1.08) : 1;
+
       ctx.save();
       ctx.translate(x, y);
+      ctx.rotate(wobbleAngle);
+      ctx.scale(sx, sy);
 
       ctx.strokeStyle = "rgba(220, 232, 255, 0.75)";
       ctx.lineWidth = 1.3;
@@ -1960,61 +2245,19 @@
       ctx.restore();
     }
 
-    function drawTrainConvoy(tr, startX) {
-      ctx.save();
-      ctx.globalAlpha = tr.hit ? 0.5 : 1;
-
-      for (let c = 0; c < tr.cars; c++) {
-        const cx = startX + c * (tr.carW + 6);
-        const wx = state.worldX + cx + tr.carW * 0.5;
-        const gy = groundYAt(wx);
-        const slope = groundSlopeAt(wx);
-
-        ctx.save();
-        ctx.translate(cx + tr.carW * 0.5, gy - 4);
-        ctx.rotate(slope);
-
-        const isEngine = c === tr.cars - 1;
-        ctx.fillStyle = isEngine ? "#8f2434" : "#1c3354";
-        ctx.strokeStyle = "#cde0ff";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(-tr.carW * 0.5, -tr.carH, tr.carW, tr.carH - 4, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#ffe082";
-        for (let wIdx = -1; wIdx <= 1; wIdx++) {
-          ctx.fillRect(wIdx * 15 - 4, -tr.carH + 7, 8, 7);
-        }
-
-        ctx.fillStyle = "#0e172e";
-        ctx.beginPath();
-        ctx.arc(-tr.carW * 0.28, -2, 4, 0, Math.PI * 2);
-        ctx.arc(tr.carW * 0.28, -2, 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (isEngine) {
-          const glow = ctx.createRadialGradient(tr.carW * 0.52, -tr.carH * 0.5, 1, tr.carW * 0.52, -tr.carH * 0.5, 16);
-          glow.addColorStop(0, "rgba(255, 224, 130, 0.9)");
-          glow.addColorStop(1, "rgba(255, 224, 130, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(tr.carW * 0.52, -tr.carH * 0.5, 16, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore();
-      }
-
-      ctx.restore();
-    }
-
     function drawPolarBear(x, y, w, h, hit, moveOffset) {
       ctx.save();
       ctx.globalAlpha = hit ? 0.45 : 1;
-      ctx.translate(x, y);
 
+      if (SpriteAssets.hasPolarBear()) {
+        const bw = w * 1.35;
+        const bh = h * 1.65;
+        ctx.drawImage(SpriteAssets.polarBearImg, x - bw * 0.5, y - bh + 2, bw, bh);
+        ctx.restore();
+        return;
+      }
+
+      ctx.translate(x, y);
       const step = Math.sin(performance.now() * 0.01 + moveOffset * 0.1) * 4;
       ctx.fillStyle = "#eef6ff";
       ctx.strokeStyle = "#8baad6";
@@ -2064,12 +2307,14 @@
         ctx.fillRect(chimX, chimY, 12, 22);
 
         const t = performance.now() * 0.001 + st.smokeSeed;
-        ctx.fillStyle = "rgba(215, 229, 252, 0.22)";
-        for (let i = 0; i < 3; i++) {
-          const sy = chimY - 10 - ((t * 18 + i * 14) % 42);
-          const sx = chimX + 6 + Math.sin(t * 2 + i) * 6;
+        for (let i = 0; i < 6; i++) {
+          const cycle = ((t * 24 + i * 11) % 66);
+          const sy = chimY - 8 - cycle;
+          const sx = chimX + 6 + Math.sin(t * 2.5 + i * 1.1) * (6 + cycle * 0.14);
+          const alpha = Math.max(0, (1 - cycle / 66) * 0.45);
+          ctx.fillStyle = `rgba(225, 236, 255, ${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(sx, sy, 5 + i * 2.5, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 5 + i * 1.8, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -2090,6 +2335,23 @@
       } else if (st.kind === "cabanes") {
         ctx.fillStyle = "#2b1d18";
         ctx.fillRect(x, groundY - st.h + 18, st.w, st.h - 14);
+
+        const chimX = x + st.w * 0.75;
+        const chimY = groundY - st.h - 2;
+        ctx.fillStyle = "#211612";
+        ctx.fillRect(chimX, chimY, 10, 18);
+
+        const t = performance.now() * 0.001 + st.smokeSeed;
+        for (let i = 0; i < 4; i++) {
+          const cycle = ((t * 20 + i * 12) % 48);
+          const sy = chimY - 6 - cycle;
+          const sx = chimX + 5 + Math.cos(t * 2 + i) * 5;
+          const alpha = Math.max(0, (1 - cycle / 48) * 0.36);
+          ctx.fillStyle = `rgba(215, 228, 245, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4.5 + i * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         ctx.strokeStyle = "#463128";
         ctx.lineWidth = 2;
@@ -2276,10 +2538,13 @@
       ctx.restore();
     }
 
-    function drawSyncedDeer(pose, index, isGuide, phase) {
+    function drawSyncedDeer(pose, index, isGuide, phase, chewTimer = 0) {
       ctx.save();
       ctx.translate(pose.x, pose.y);
       ctx.rotate(pose.angle);
+
+      const chewing = isGuide && chewTimer > 0;
+      const chewBob = chewing ? Math.sin(performance.now() * 0.045) * 3.5 : 0;
 
       const sprite = isGuide && SpriteAssets.hasGuide()
         ? SpriteAssets.guideImg
@@ -2288,7 +2553,7 @@
       if (sprite) {
         const w = isGuide ? 50 : 46;
         const h = isGuide ? 48 : 44;
-        ctx.drawImage(sprite, -w * 0.5, -h * 0.88, w, h);
+        ctx.drawImage(sprite, -w * 0.5, -h * 0.88 + chewBob * 0.4, w, h);
         ctx.restore();
         return;
       }
@@ -2305,8 +2570,8 @@
 
       ctx.beginPath();
       ctx.moveTo(7, -16);
-      ctx.lineTo(13, -25);
-      ctx.lineTo(18, -23);
+      ctx.lineTo(13, -25 + chewBob);
+      ctx.lineTo(18, -23 + chewBob);
       ctx.lineTo(11, -13);
       ctx.closePath();
       ctx.fill();
@@ -2320,17 +2585,17 @@
       ctx.stroke();
 
       if (isGuide) {
-        const glow = ctx.createRadialGradient(19, -23, 1, 19, -23, 18);
-        glow.addColorStop(0, "rgba(255, 80, 80, 0.95)");
+        const glow = ctx.createRadialGradient(19, -23 + chewBob, 1, 19, -23 + chewBob, chewing ? 24 : 18);
+        glow.addColorStop(0, chewing ? "rgba(255, 224, 130, 0.95)" : "rgba(255, 80, 80, 0.95)");
         glow.addColorStop(1, "rgba(255, 45, 45, 0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(19, -23, 18, 0, Math.PI * 2);
+        ctx.arc(19, -23 + chewBob, chewing ? 24 : 18, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#ff4242";
+        ctx.fillStyle = chewing ? "#ffe082" : "#ff4242";
         ctx.beginPath();
-        ctx.arc(19, -23, 3, 0, Math.PI * 2);
+        ctx.arc(19, -23 + chewBob, chewing ? 4 : 3, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -2484,22 +2749,21 @@
       ctx.restore();
     }
 
-    function drawFivePointStar(x, y, radius, rot, isTurbo) {
+    function drawFivePointStar(x, y, radius, rot, pCfg, needed) {
       ctx.save();
+      ctx.globalAlpha = needed ? 1 : 0.42;
       ctx.translate(x, y);
       ctx.rotate(rot);
 
-      if (isTurbo) {
-        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 2.4);
-        g.addColorStop(0, "rgba(255, 110, 110, 0.9)");
-        g.addColorStop(1, "rgba(255, 110, 110, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 2.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 2.3);
+      g.addColorStop(0, pCfg.glow);
+      g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 2.3, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.fillStyle = isTurbo ? "#ff8a8a" : "#ffe082";
+      ctx.fillStyle = pCfg.color;
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         const r = i % 2 === 0 ? radius : radius * 0.44;
@@ -2541,6 +2805,15 @@
       if (active) AudioEngine.init();
     }
 
+    function setBrake(active) {
+      if (state.mode !== "playing") {
+        state.holdingBrake = false;
+        return;
+      }
+      state.holdingBrake = active;
+      if (active) AudioEngine.init();
+    }
+
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
         e.preventDefault();
@@ -2548,10 +2821,11 @@
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         e.preventDefault();
         setDive(true);
+      } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+        e.preventDefault();
+        setBrake(true);
       } else if (e.code === "ArrowRight" || e.code === "KeyD") {
         state.holdingBoost = true;
-      } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
-        setDive(true);
       } else if (e.code === "KeyP" || e.code === "Escape") {
         togglePause();
       }
@@ -2562,10 +2836,10 @@
         setClimb(false);
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         setDive(false);
+      } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+        setBrake(false);
       } else if (e.code === "ArrowRight" || e.code === "KeyD") {
         state.holdingBoost = false;
-      } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
-        setDive(false);
       }
     });
 
@@ -2597,6 +2871,11 @@
 
     bindHoldButton(
       btnBrake,
+      () => { state.holdingBrake = true; },
+      () => { state.holdingBrake = false; }
+    );
+    bindHoldButton(
+      btnDive,
       () => { state.holdingDive = true; },
       () => { state.holdingDive = false; }
     );
@@ -2631,9 +2910,10 @@
     btnContinueLevel.addEventListener("click", () => {
       AudioEngine.init();
       state.level += 1;
+      state.levelStartDistance = state.distance;
+      state.levelBlend = 0;
       state.timeLeft = Math.min(99, state.timeLeft + 25);
       addCombo(0.75);
-      resetLevelCountersOnly();
       levelOverlay.classList.remove("visible");
       state.mode = "playing";
       lastTime = performance.now();
