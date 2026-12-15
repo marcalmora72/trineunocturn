@@ -771,7 +771,7 @@
     }
 
     const SpriteAssets = (() => {
-      const CACHE_VER = "v18";
+      const CACHE_VER = "v19";
       const slots = {
         "trineu.png": { img: new Image(), ready: false },
         "rens_1.png": { img: new Image(), ready: false },
@@ -1024,7 +1024,7 @@
       totalStarsCount: 0,
       timeLeft: 65,
       level: 1,
-      best: Number(localStorage.getItem("vol_nadal_v18_best") || 0),
+      best: Number(localStorage.getItem("vol_nadal_v19_best") || 0),
       magic: 100,
       maxMagic: 100,
       turboTimer: 0,
@@ -1350,8 +1350,8 @@
         } else if (roll < 0.66) {
           state.polarBears.push({
             worldX: x,
-            w: 44,
-            h: 26,
+            w: 52,
+            h: 34,
             paceAmp: 26 + Math.random() * 18,
             pacePhase: Math.random() * Math.PI * 2,
             hit: false
@@ -1689,7 +1689,6 @@
         }
       }
 
-      // En entregar un regal a una casa, s'activa temporalment l'efecte visual i després es desactiva sol
       for (const st of state.structures) {
         const sx = st.worldX - state.worldX;
         const sg = groundYAt(st.worldX + st.w * 0.5);
@@ -1828,7 +1827,7 @@
       const d = Math.floor(state.distance);
       if (d > state.best) {
         state.best = d;
-        localStorage.setItem("vol_nadal_v18_best", String(state.best));
+        localStorage.setItem("vol_nadal_v19_best", String(state.best));
       }
       endDistance.textContent = `${d.toLocaleString("ca-ES")} m`;
       endGifts.textContent = String(state.gifts);
@@ -1897,7 +1896,6 @@
       ctx.restore();
     }
 
-    // Capa visual activa a tot el joc, amb reforç automàtic temporal en entregar regals
     function drawLightVolumetricOverlay(w, h, poses) {
       const giftBoost = state.giftFxTimer > 0 ? Math.min(1, state.giftFxTimer / 1.6) : 0;
       ctx.save();
@@ -2250,9 +2248,9 @@
       ctx.globalAlpha = hit ? 0.45 : 1;
 
       if (SpriteAssets.hasPolarBear()) {
-        const bw = w * 1.35;
-        const bh = h * 1.65;
-        ctx.drawImage(SpriteAssets.polarBearImg, x - bw * 0.5, y - bh + 2, bw, bh);
+        const bw = w * 1.45;
+        const bh = h * 1.7;
+        ctx.drawImage(SpriteAssets.polarBearImg, x - bw * 0.5, y - bh + 4, bw, bh);
         ctx.restore();
         return;
       }
